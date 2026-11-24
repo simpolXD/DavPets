@@ -1,0 +1,101 @@
+config-version: 4
+text:
+  small-caps: false
+  gradient:
+    enabled: true
+    colors:
+    - '#4FD1C5'
+    - '#8B5CF6'
+disabled-in-worlds: []
+tiering:
+  enabled: true
+  require-permission: true
+  permission: abyssalpets.tiering.earn
+  default-player-enabled: true
+  disabled-mode: freeze
+storage:
+  autosave-seconds: 30
+  save-on-quit: true
+pet-slots:
+  default: 1
+  max: 5
+  permission: abyssalpets.slots.%s
+pet-entity:
+  enabled: true
+  update-interval-ticks: 5
+  show-hologram: true
+  name: '%pet% · Tier %tier%'
+  x-offset: 0.75
+  y-offset: 0.5
+  z-offset: 0.75
+  bobbing: true
+  bobbing-intensity: 0.15
+  rotation: true
+  rotation-speed: 10.0
+  scale: 0.6
+effect-refresh-ticks: 40
+auto-deactivate-check-seconds: 5
+skills:
+  enabled: true
+  min-chance: 5.0
+  max-chance: 15.0
+  default-cooldown-seconds: 25
+  announce: true
+pet-egg:
+  redeem-conflict: keep-higher
+  auto-activate-on-unlock: false
+tier-up:
+  message:
+    enabled: true
+    lines:
+    - 'Tier Up: %pet% reached Tier %tier%!'
+  sound:
+    enabled: true
+    sound: entity_player_levelup
+    volume: 0.8
+    pitch: 1.3
+balance:
+  units: HP; 2 HP = 1 heart
+  passive-damage-cap: 0.3
+  reduction-cap: 0.35
+  dodge-cap: 0.15
+  movement-cap: 0.25
+  bonus-per-victim-hp: 4.0
+  pvp-bonus-per-victim-hp: 2.0
+  pvp-scaling: 0.5
+  bonus-window-millis: 1000
+protection:
+  required: []
+  fail-closed-when-detected:
+  - WorldGuard
+  - GriefPrevention
+  - Towny
+  - Lands
+  - Residence
+  safe-zones: []
+summons:
+  owner-limit: 2
+  server-limit: 64
+flight:
+  deny-in-combat: true
+  combat-seconds: 10
+  external-flight-permissions:
+  - abyssalpets.external-flight
+  deny-if-cmi-without-adapter: true
+anti-farming:
+  max-xp-per-award: 1000.0
+  max-xp-per-second: 1000.0
+  ignore-spawner-mobs: true
+  ignore-placed-blocks: true
+gui:
+  rows: 6
+  title: Pets
+  pet-icon:
+    name: '%pet% · Tier %tier%'
+    max-tier-lore:
+    - Max Tier
+tier-gui:
+  rows: 6
+  title: Tier Progression
+  tier-as-amount: false
+debug: false

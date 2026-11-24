@@ -1,0 +1,60 @@
+schema-version: 2
+name: Netherclaw
+description: Fire / Burn
+lore:
+- Fire / Burn companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#B91C1C'
+- '#F97316'
+- '#FDE047'
+style:
+  bold: true
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: fire_resistance
+  value: 0.10 + (%tier% - 1) * 0.10 / 59
+activate-conditions: []
+grant-permission: ''
+icon: blaze_powder
+entity-texture: item:blaze_rod
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: blaze_powder
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  infernal_rend:
+    name: Infernal Rend
+    description: Two attributed burn pulses over three seconds; no terrain fire.
+    type: ignite
+    trigger: melee_attack
+    manual: false
+    cooldown-seconds: 24
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 1
+    amount-max: 1.5
+    duration-seconds: 3
+    particle: flame
+    sound: entity_blaze_shoot
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Netherclaw grows into its role.

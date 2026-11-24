@@ -1,0 +1,88 @@
+name: "&3&lAbyss Leviathan"
+description: "&8Level up by fishing and enduring damage"
+lore:
+  - "A primordial terror from the lightless deep."
+  - "The abyss answers its call."
+
+xp-formula: "48 * %level% ^ 1.58"
+max-level: 60
+
+xp-gain-methods:
+  - id: fishing
+    multiplier: 2.5
+    conditions: [ ]
+  - id: take_damage
+    multiplier: 0.4
+    conditions: [ ]
+
+level-placeholders:
+  - id: reduction_bonus
+    value: "%level% * 0.8"
+  - id: thorns_bonus
+    value: "%level% * 1"
+  - id: thorns_damage
+    value: "%level% * 0.2"
+
+effects-description:
+  1:
+    - "&8» &a+%reduction_bonus%%&8 damage reduction"
+    - "&8» &a+%thorns_bonus%%&8 thorns chance"
+    - "&8» &a+%thorns_damage%&8 thorns damage"
+    - "&8» &7Permanent &bWater Breathing&7"
+  30:
+    - "&8» &a+%reduction_bonus%%&8 damage reduction"
+    - "&8» &a+%thorns_bonus%%&8 thorns chance"
+    - "&8» &a+%thorns_damage%&8 thorns damage"
+    - "&8» &7Permanent &bWater Breathing&7"
+    - "&8» &3&lSomething ancient stirs below."
+
+effects:
+  - id: damage_reduction
+    multiplier: "%level% * 0.008"
+  - id: thorns_chance
+    multiplier: "%level% * 0.01"
+  - id: thorns_damage
+    multiplier: "%level% * 0.2"
+  - id: water_breathing
+    multiplier: "1"
+
+activate-conditions: [ ]
+grant-permission: ""
+entity-texture: "item:heart_of_the_sea"
+icon: "elder_guardian_spawn_egg"
+
+trail:
+  enabled: true
+  particle: bubble
+  gap: 3
+  amount: 2
+  y-offset: 0.3
+
+spawn-egg:
+  enabled: true
+  item: "elder_guardian_spawn_egg"
+  name: "&3&lAbyss Leviathan&f Pet Spawn Egg"
+  lore:
+    - ""
+    - "&8Place on the ground to"
+    - "&8unlock the &r&3&lAbyss Leviathan&8 pet!"
+  withdrawable: true
+  withdraw-cost-levels: 5
+
+# Active skill. It rolls only on its trigger and has a per-pet cooldown.
+# Chance is inherited from config.yml skills.min-chance/max-chance; add
+# chance.min and chance.max here to override this pet only.
+skill:
+  enabled: true
+  name: "Abyssal Pressure"
+  description: "Mining Fatigue on hit"
+  trigger: melee_attack
+  cooldown-seconds: 22
+  type: potion
+  target: enemy
+  effect: mining_fatigue
+  duration-seconds: 6
+  amplifier: 1
+  particle: bubble
+  sound: entity_elder_guardian_curse
+  message: "&3Your Abyss Leviathan drags %target% into the deep!"

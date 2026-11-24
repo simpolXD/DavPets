@@ -1,0 +1,75 @@
+name: "&eBee"
+description: "&8Level up by breaking blocks"
+lore:
+  - "A busy little worker that hastens your hands."
+  - "Every flower pays tribute."
+
+xp-formula: "28 * %level% ^ 1.3"
+max-level: 45
+
+xp-gain-methods:
+  - id: block_break
+    multiplier: 0.25
+    conditions: [ ]
+
+level-placeholders:
+  - id: haste_bonus
+    value: "floor(%level% / 15) + 1"
+  - id: mining_bonus
+    value: "%level% * 1"
+
+effects-description:
+  1:
+    - "&8» &7Haste %haste_bonus%"
+    - "&8» &a+%mining_bonus%%&8 mining speed"
+  20:
+    - "&8» &7Haste %haste_bonus%"
+    - "&8» &a+%mining_bonus%%&8 mining speed"
+    - "&8» &7Busy as a bee, twice as fast."
+
+effects:
+  - id: haste
+    multiplier: "%level% / 15"
+  - id: mining_speed
+    multiplier: "%level% * 0.01"
+
+activate-conditions: [ ]
+grant-permission: ""
+entity-texture: "item:honeycomb"
+icon: "bee_spawn_egg"
+
+trail:
+  enabled: true
+  particle: happy_villager
+  gap: 6
+  amount: 1
+  y-offset: 0.25
+
+spawn-egg:
+  enabled: true
+  item: "bee_spawn_egg"
+  name: "&eBee&f Pet Spawn Egg"
+  lore:
+    - ""
+    - "&8Place on the ground to"
+    - "&8unlock the &r&eBee&8 pet!"
+  withdrawable: true
+  withdraw-cost-levels: 0
+
+# Active skill. It rolls only on its trigger and has a per-pet cooldown.
+# Chance is inherited from config.yml skills.min-chance/max-chance; add
+# chance.min and chance.max here to override this pet only.
+skill:
+  enabled: true
+  name: "Venom Sting"
+  description: "Poisons the enemy"
+  trigger: melee_attack
+  cooldown-seconds: 18
+  type: potion
+  target: enemy
+  effect: poison
+  duration-seconds: 4
+  amplifier: 0
+  particle: happy_villager
+  sound: entity_bee_sting
+  message: "&7Your Bee poisons %target%!"

@@ -1,0 +1,22 @@
+schema-version: 2
+aliases:
+  cat: shadowfang
+  phantom: shadowfang
+  blaze: netherclaw
+  axolotl: azrath
+  soul_wisp: azrath
+  iron_golem: vorthak
+  turtle: vorthak
+  abyss_leviathan: vorthak
+  ender_dragon: drakon
+  wolf: fenrir
+  fox: fenrir
+  guardian: ragnarok
+  rabbit: zephyros
+  frost_fox: zephyros
+  dolphin: zephyros
+  enderman: nocturn
+  wither_skeleton: nocturn
+  owl: nocturn
+  panda: valdris
+  bee: valdris

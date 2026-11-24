@@ -1,0 +1,63 @@
+schema-version: 2
+name: Drakon
+description: Dragon / AoE Damage
+lore:
+- Dragon / AoE Damage companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#7C3AED'
+- '#D946EF'
+- '#FB7185'
+style:
+  bold: true
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: damage_multiplier
+  value: 1.02 + (%tier% - 1) * 0.06 / 59
+activate-conditions: []
+grant-permission: ''
+icon: dragon_breath
+entity-texture: item:dragon_head
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: dragon_breath
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  dragons_ruin:
+    name: Dragon's Ruin
+    description: One pulse, radius 3 blocks, up to five individually eligible victims.
+      No damaging cloud.
+    type: aoe
+    trigger: melee_attack
+    manual: false
+    cooldown-seconds: 30
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 2
+    amount-max: 4
+    duration-seconds: 3
+    particle: dragon_breath
+    sound: entity_ender_dragon_flap
+    radius: 3.0
+    max-targets: 5
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Drakon grows into its role.

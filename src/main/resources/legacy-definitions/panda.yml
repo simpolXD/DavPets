@@ -1,0 +1,82 @@
+name: "&fPanda"
+description: "&8Level up by eating and shearing"
+lore:
+  - "A sturdy friend with a bottomless appetite for life."
+  - "Its calm hide hides surprising resilience."
+
+xp-formula: "30 * %level% ^ 1.35"
+max-level: 45
+
+xp-gain-methods:
+  - id: consume
+    multiplier: 1.0
+    conditions: [ ]
+  - id: shear
+    multiplier: 0.3
+    conditions: [ ]
+
+level-placeholders:
+  - id: absorption_bonus
+    value: "floor(%level% / 12) + 1"
+  - id: regen_bonus
+    value: "floor(%level% / 20) + 1"
+  - id: health_bonus
+    value: "%level% * 0.2"
+
+effects-description:
+  1:
+    - "&8» &7Absorption %absorption_bonus%"
+    - "&8» &7Regeneration %regen_bonus%"
+    - "&8» &a+%health_bonus%&8 max health"
+  20:
+    - "&8» &7Absorption %absorption_bonus%"
+    - "&8» &7Regeneration %regen_bonus%"
+    - "&8» &a+%health_bonus%&8 max health"
+    - "&8» &7Comfort first. Everything else later."
+
+effects:
+  - id: absorption
+    multiplier: "%level% / 12"
+  - id: regeneration
+    multiplier: "%level% / 20"
+  - id: max_health
+    multiplier: "%level% * 0.2"
+
+activate-conditions: [ ]
+grant-permission: ""
+entity-texture: "item:bamboo"
+icon: "panda_spawn_egg"
+
+trail:
+  enabled: true
+  particle: heart
+  gap: 6
+  amount: 1
+  y-offset: 0.25
+
+spawn-egg:
+  enabled: true
+  item: "panda_spawn_egg"
+  name: "&fPanda&f Pet Spawn Egg"
+  lore:
+    - ""
+    - "&8Place on the ground to"
+    - "&8unlock the &r&fPanda&8 pet!"
+  withdrawable: true
+  withdraw-cost-levels: 0
+
+# Active skill. It rolls only on its trigger and has a per-pet cooldown.
+# Chance is inherited from config.yml skills.min-chance/max-chance; add
+# chance.min and chance.max here to override this pet only.
+skill:
+  enabled: true
+  name: "Second Wind"
+  description: "Heals you when hit"
+  trigger: take_damage
+  cooldown-seconds: 24
+  type: heal
+  target: self
+  amount: 3.0
+  particle: heart
+  sound: entity_panda_eat
+  message: "&7Your Panda shrugs off the blow and recovers!"

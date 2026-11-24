@@ -1,0 +1,78 @@
+schema-version: 2
+name: Azrath
+description: Healing / Resurrection
+lore:
+- Healing / Resurrection companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#06B6D4'
+- '#5EEAD4'
+- '#F0FDFA'
+style:
+  bold: false
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: self_heal
+  value: 0.25 + (%tier% - 1) * 0.50 / 59
+activate-conditions: []
+grant-permission: ''
+icon: totem_of_undying
+entity-texture: item:prismarine_crystals
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: totem_of_undying
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  soul_mend:
+    name: Soul Mend
+    description: Recover bounded HP through the regain-health event flow.
+    type: heal
+    trigger: take_damage
+    manual: false
+    cooldown-seconds: 24
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 1
+    amount-max: 3
+    duration-seconds: 3
+    particle: heart
+    sound: entity_experience_orb_pickup
+    target: self
+  last_covenant:
+    name: Last Covenant
+    description: Automatic virtual totem rescue; held real totems take priority. Minimum
+      300s owner/instance cooldown.
+    type: resurrect
+    trigger: resurrect
+    manual: false
+    cooldown-seconds: 300
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 4
+    amount-max: 6
+    duration-seconds: 3
+    particle: totem_of_undying
+    sound: item_totem_use
+    target: self
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Azrath grows into its role.

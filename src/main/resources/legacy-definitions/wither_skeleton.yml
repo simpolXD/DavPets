@@ -1,0 +1,81 @@
+name: "&8Wither Skeleton"
+description: "&8Level up by dealing melee damage"
+lore:
+  - "A blighted champion of decay."
+  - "Every blow carries a creeping rot."
+
+xp-formula: "40 * %level% ^ 1.5"
+max-level: 55
+
+xp-gain-methods:
+  - id: melee_attack
+    multiplier: 0.5
+    conditions: [ ]
+
+level-placeholders:
+  - id: poison_bonus
+    value: "%level% * 1.5"
+  - id: damage_bonus
+    value: "%level% * 0.8"
+  - id: amp_bonus
+    value: "floor(%level% / 20) + 1"
+
+effects-description:
+  1:
+    - "&8» &a+%poison_bonus%%&8 poison chance"
+    - "&8» &7Poison potency %amp_bonus%"
+    - "&8» &a+%damage_bonus%%&8 melee damage"
+  25:
+    - "&8» &a+%poison_bonus%%&8 poison chance"
+    - "&8» &7Poison potency %amp_bonus%"
+    - "&8» &a+%damage_bonus%%&8 melee damage"
+    - "&8» &7Its blade drinks the light."
+
+effects:
+  - id: poison_chance
+    multiplier: "%level% * 0.015"
+  - id: poison_amplifier
+    multiplier: "%level% / 20"
+  - id: damage_multiplier
+    multiplier: "1 + %level% * 0.008"
+
+activate-conditions: [ ]
+grant-permission: ""
+entity-texture: "item:wither_skeleton_skull"
+icon: "wither_skeleton_spawn_egg"
+
+trail:
+  enabled: true
+  particle: soul_fire_flame
+  gap: 4
+  amount: 1
+  y-offset: 0.25
+
+spawn-egg:
+  enabled: true
+  item: "wither_skeleton_spawn_egg"
+  name: "&8Wither Skeleton&f Pet Spawn Egg"
+  lore:
+    - ""
+    - "&8Place on the ground to"
+    - "&8unlock the &r&8Wither Skeleton&8 pet!"
+  withdrawable: true
+  withdraw-cost-levels: 0
+
+# Active skill. It rolls only on its trigger and has a per-pet cooldown.
+# Chance is inherited from config.yml skills.min-chance/max-chance; add
+# chance.min and chance.max here to override this pet only.
+skill:
+  enabled: true
+  name: "Withering Cut"
+  description: "Withers the enemy"
+  trigger: melee_attack
+  cooldown-seconds: 20
+  type: potion
+  target: enemy
+  effect: wither
+  duration-seconds: 5
+  amplifier: 0
+  particle: soul_fire_flame
+  sound: entity_wither_skeleton_ambient
+  message: "&7Your Wither Skeleton rots %target%!"

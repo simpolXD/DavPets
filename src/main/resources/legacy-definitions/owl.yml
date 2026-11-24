@@ -1,0 +1,79 @@
+name: "&8Owl"
+description: "&8Level up by enchanting gear"
+lore:
+  - "A watchful guardian of the night."
+  - "It sees what others miss."
+
+xp-formula: "32 * %level% ^ 1.35"
+max-level: 40
+
+xp-gain-methods:
+  - id: enchant
+    multiplier: 0.6
+    conditions: [ ]
+
+level-placeholders:
+  - id: pet_xp_bonus
+    value: "%level% * 0.5"
+  - id: xp_bonus
+    value: "%level% * 0.4"
+
+effects-description:
+  1:
+    - "&8» &7Permanent &bNight Vision&7"
+    - "&8» &a+%pet_xp_bonus%%&8 pet XP"
+    - "&8» &a+%xp_bonus%%&8 vanilla XP"
+  20:
+    - "&8» &7Permanent &bNight Vision&7"
+    - "&8» &a+%pet_xp_bonus%%&8 pet XP"
+    - "&8» &a+%xp_bonus%%&8 vanilla XP"
+    - "&8» &7A silent scholar of the night."
+
+effects:
+  - id: night_vision
+    multiplier: "1"
+  - id: pet_xp_multiplier
+    multiplier: "1 + %level% * 0.005"
+  - id: xp_multiplier
+    multiplier: "1 + %level% * 0.004"
+
+activate-conditions: [ ]
+grant-permission: ""
+entity-texture: "item:feather"
+icon: "parrot_spawn_egg"
+
+trail:
+  enabled: false
+  particle: cloud
+  gap: 5
+  amount: 1
+  y-offset: 0.2
+
+spawn-egg:
+  enabled: true
+  item: "parrot_spawn_egg"
+  name: "&8Owl&f Pet Spawn Egg"
+  lore:
+    - ""
+    - "&8Place on the ground to"
+    - "&8unlock the &r&8Owl&8 pet!"
+  withdrawable: true
+  withdraw-cost-levels: 0
+
+# Active skill. It rolls only on its trigger and has a per-pet cooldown.
+# Chance is inherited from config.yml skills.min-chance/max-chance; add
+# chance.min and chance.max here to override this pet only.
+skill:
+  enabled: true
+  name: "Night Terror"
+  description: "Blinds the enemy"
+  trigger: melee_attack
+  cooldown-seconds: 22
+  type: potion
+  target: enemy
+  effect: blindness
+  duration-seconds: 3
+  amplifier: 0
+  particle: cloud
+  sound: entity_owl_hoot
+  message: "&7Your Owl blinds %target%!"

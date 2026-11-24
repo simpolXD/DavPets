@@ -1,0 +1,66 @@
+schema-version: 2
+name: Vorthak
+description: Tank / Defense
+lore:
+- Tank / Defense companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#64748B'
+- '#CBD5E1'
+- '#E2E8F0'
+style:
+  bold: true
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: damage_reduction
+  value: 0.04 + (%tier% - 1) * 0.08 / 59
+- id: knockback_resistance
+  value: 0.03 + (%tier% - 1) * 0.07 / 59
+activate-conditions: []
+grant-permission: ''
+icon: shield
+entity-texture: item:iron_ingot
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: shield
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  obsidian_aegis:
+    name: Obsidian Aegis
+    description: Four-second damage reduction ward; all pet reductions share a 35%
+      cap.
+    type: ward
+    trigger: take_damage
+    manual: false
+    cooldown-seconds: 28
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 0
+    amount-max: 0
+    duration-seconds: 4
+    particle: enchant
+    sound: item_shield_block
+    target: self
+    ward: 0.15
+    ward-max: 0.2
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Vorthak grows into its role.

@@ -1,0 +1,64 @@
+schema-version: 2
+name: Nocturn
+description: Darkness / Debuffs
+lore:
+- Darkness / Debuffs companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#4338CA'
+- '#818CF8'
+- '#DDD6FE'
+style:
+  bold: false
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: night_vision
+  value: '1'
+- id: damage_multiplier
+  value: 1.01 + (%tier% - 1) * 0.03 / 59
+activate-conditions: []
+grant-permission: ''
+icon: echo_shard
+entity-texture: item:echo_shard
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: echo_shard
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  eclipse_veil:
+    name: Eclipse Veil
+    description: Three seconds of Darkness and Weakness I; cooldown prevents continuous
+      lock.
+    type: potion
+    trigger: melee_attack
+    manual: false
+    cooldown-seconds: 27
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 0
+    amount-max: 0
+    duration-seconds: 3
+    particle: smoke
+    sound: entity_enderman_ambient
+    effect: darkness
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Nocturn grows into its role.

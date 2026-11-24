@@ -1,0 +1,64 @@
+schema-version: 2
+name: Zephyros
+description: Flight / Mobility
+lore:
+- Flight / Mobility companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#0EA5E9'
+- '#BAE6FD'
+- '#FFFFFF'
+style:
+  bold: false
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: movement_speed
+  value: 0.03 + (%tier% - 1) * 0.09 / 59
+- id: safe_fall
+  value: 0.5 + (%tier% - 1) * 1.5 / 59
+activate-conditions: []
+grant-permission: ''
+icon: feather
+entity-texture: item:feather
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: feather
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  windborne:
+    name: Windborne
+    description: Three-second flight lease. Requires abyssalpets.flight; /pets skill
+      zephyros.
+    type: flight
+    trigger: manual
+    manual: true
+    cooldown-seconds: 45
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 0
+    amount-max: 0
+    duration-seconds: 3
+    particle: cloud
+    sound: entity_breeze_wind_burst
+    target: self
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Zephyros grows into its role.

@@ -1,0 +1,65 @@
+schema-version: 2
+name: Valdris
+description: Divine Healing / Protection
+lore:
+- Divine Healing / Protection companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#D97706'
+- '#FDE68A'
+- '#FFFBEB'
+style:
+  bold: true
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: damage_reduction
+  value: 0.02 + (%tier% - 1) * 0.04 / 59
+- id: self_heal
+  value: 0.15 + (%tier% - 1) * 0.25 / 59
+activate-conditions: []
+grant-permission: ''
+icon: golden_apple
+entity-texture: item:gold_ingot
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: golden_apple
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  divine_sanctuary:
+    name: Divine Sanctuary
+    description: Bounded heal and four-second ward. Never grants resurrection.
+    type: ward
+    trigger: take_damage
+    manual: false
+    cooldown-seconds: 30
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 1
+    amount-max: 3
+    duration-seconds: 4
+    particle: heart
+    sound: block_amethyst_block_chime
+    target: self
+    ward: 0.08
+    ward-max: 0.15
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Valdris grows into its role.

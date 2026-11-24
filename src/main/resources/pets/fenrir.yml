@@ -1,0 +1,61 @@
+schema-version: 2
+name: Fenrir
+description: Hunter / Summoning
+lore:
+- Hunter / Summoning companion.
+- XP advances Tiers; hiding displays does not pause progression.
+gradient:
+- '#166534'
+- '#4ADE80'
+- '#D9F99D'
+style:
+  bold: false
+max-tier: 60
+tier-xp-formula: 50 * %tier% ^ 1.6
+tier-placeholders: []
+xp-gain-methods:
+- id: melee_attack
+  multiplier: 0.3
+  conditions: []
+- id: mob_kill
+  multiplier: 2
+  conditions: []
+effects:
+- id: arrow_damage_multiplier
+  value: 1.03 + (%tier% - 1) * 0.07 / 59
+activate-conditions: []
+grant-permission: ''
+icon: bone
+entity-texture: item:bone
+trail:
+  enabled: false
+  particle: cloud
+  gap: 10
+  amount: 1
+  y-offset: 0.2
+spawn-egg:
+  enabled: true
+  item: bone
+  withdrawable: true
+  withdraw-cost-tiers: 0
+skills:
+  spectral_hunt:
+    name: Spectral Hunt
+    description: Call up to two spirits for eight seconds. Aim at an eligible enemy;
+      /pets skill fenrir.
+    type: summon
+    trigger: manual
+    manual: true
+    cooldown-seconds: 35
+    chance:
+      min: 5.0
+      max: 15.0
+    amount: 1
+    amount-max: 2
+    duration-seconds: 8
+    particle: cloud
+    sound: entity_wolf_growl
+tier-up-effects: []
+tier-up-messages:
+  1:
+  - Fenrir grows into its role.

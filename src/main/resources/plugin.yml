@@ -1,0 +1,125 @@
+name: AbyssalDominionPets
+version: 2.0.0
+main: com.abyssaldominion.pets.AbyssalPetsPlugin
+api-version: '26.2'
+softdepend: [PlaceholderAPI]
+description: Config-driven Tier progression and multiple active pets for Paper 26.2.
+authors: [simp0ol]
+commands:
+  pets:
+    description: Open the pet menu.
+    usage: /pets [player]
+    aliases: [petmenu]
+
+  abyssalpets:
+    description: AbyssalDominionPets administration command.
+    usage: /abyssalpets <reload|give|take|xp|egg|activate|deactivate|list|slots|validate|version>
+    aliases: [apets, adpets, abyssaldominionpets]
+permissions:
+  abyssalpets.tiering.earn:
+    description: Allows automatic pet XP and Tier advancement when all other gates permit.
+    default: true
+  abyssalpets.tiering.toggle:
+    description: Allows changing one's saved Tier progression preference.
+    default: false
+  abyssalpets.skill.use:
+    description: Allows eligible manual pet skills.
+    default: true
+  abyssalpets.flight:
+    description: Additional permission required for Zephyros temporary flight.
+    default: false
+  abyssalpets.use:
+    description: Allows opening the pet menu.
+    default: true
+  abyssalpets.admin:
+    description: Allows every administration subcommand.
+    default: op
+    children:
+      abyssalpets.admin.reload: true
+      abyssalpets.admin.give: true
+      abyssalpets.admin.take: true
+      abyssalpets.admin.xp: true
+      abyssalpets.admin.egg: true
+      abyssalpets.admin.activate: true
+      abyssalpets.admin.deactivate: true
+      abyssalpets.admin.list: true
+      abyssalpets.admin.slots: true
+      abyssalpets.admin.validate: true
+  abyssalpets.version:
+    description: Displays the plugin version and attribution.
+    default: true
+  abyssalpets.help:
+    description: Displays command help.
+    default: true
+  abyssalpets.admin.reload:
+    description: Reloads pet definitions and settings.
+    default: op
+  abyssalpets.admin.tiering:
+    description: Allows inspecting or overriding another player's Tier progression.
+    default: op
+  abyssalpets.admin.legacy-eggs:
+    description: Explicit audited authorization to convert unsigned legacy eggs.
+    default: op
+  abyssalpets.admin.give:
+    description: Grants a pet to a player.
+    default: op
+  abyssalpets.admin.take:
+    description: Removes a player's pet.
+    default: op
+  abyssalpets.admin.xp:
+    description: Grants pet experience.
+    default: op
+  abyssalpets.admin.egg:
+    description: Grants a pet egg.
+    default: op
+  abyssalpets.admin.activate:
+    description: Activates a player's pet.
+    default: op
+  abyssalpets.admin.deactivate:
+    description: Deactivates a player's pet.
+    default: op
+  abyssalpets.admin.list:
+    description: Lists pet definitions.
+    default: op
+  abyssalpets.admin.slots:
+    description: Inspects pet slots.
+    default: op
+  abyssalpets.admin.validate:
+    description: Validates pet definitions and configuration.
+    default: op
+  abyssalpets.viewothers:
+    description: Allows opening another player's pet menu with /pets <player>.
+    default: op
+  abyssalpets.craft:
+    description: Allows seeing pet egg crafting recipes when recipes are enabled.
+    default: op
+  abyssalpets.slots.1:
+    description: Allows keeping 1 pet active at once.
+    default: true
+  abyssalpets.slots.2:
+    description: Allows keeping 2 pets active at once.
+    default: false
+  abyssalpets.slots.3:
+    description: Allows keeping 3 pets active at once.
+    default: false
+  abyssalpets.slots.4:
+    description: Allows keeping 4 pets active at once.
+    default: false
+  abyssalpets.slots.5:
+    description: Allows keeping 5 pets active at once.
+    default: false
+  abyssalpets.slots.6:
+    description: Allows keeping 6 pets active at once.
+    default: false
+  abyssalpets.slots.7:
+    description: Allows keeping 7 pets active at once.
+    default: false
+  abyssalpets.slots.8:
+    description: Allows keeping 8 pets active at once.
+    default: false
+  abyssalpets.slots.9:
+    description: Allows keeping 9 pets active at once.
+    default: false
+  abyssalpets.slots.10:
+    description: Allows keeping 10 pets active at once.
+    default: false
