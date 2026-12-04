@@ -1,5 +1,6 @@
 package com.abyssaldominion.pets.protection;
 
+import com.abyssaldominion.pets.AbyssalPetsPlugin;
 import com.abyssaldominion.pets.pet.PetService;
 import java.util.*;
 import org.bukkit.*;
@@ -25,11 +26,11 @@ public final class ProtectionPolicy {
         boolean self=owner.getUniqueId().equals(target.getUniqueId());
         if(!self&&(target.isDead()||!target.isValid()||target.isInvulnerable()||target instanceof ArmorStand||target instanceof AbstractVillager
                 ||target instanceof Tameable tame&&tame.isTamed()||target.getScoreboardTags().contains("abyssalpets_protected")
-                ||target.getPersistentDataContainer().has(new NamespacedKey(service.plugin(),"owned_entity"))))return deny("target is protected");
+                ||target.getPersistentDataContainer().has(AbyssalPetsPlugin.compatibilityKey("owned_entity"))))return deny("target is protected");
         if(!owner.getWorld().equals(target.getWorld())||owner.getLocation().distanceSquared(target.getLocation())>256)return deny("target is out of range/world");
         if(!self&&owner.isInvulnerable())return deny("invulnerable owner cannot use offensive pet actions");
         if(!self&&target instanceof Player other){
-            if(other.getGameMode()==GameMode.CREATIVE||other.getGameMode()==GameMode.SPECTATOR||!other.isOnline()||!owner.getWorld().getPVP())return deny("PvP is not permitted");
+            if(other.getGameMode()==GameMode.CREATIVE||other.getGameMode()==GameMode.SPECTATOR||!other.isOnline()||!Boolean.TRUE.equals(owner.getWorld().getGameRuleValue(GameRules.PVP)))return deny("PvP is not permitted");
             for(var board:List.of(owner.getScoreboard(),other.getScoreboard())){
                 var team=board.getEntryTeam(owner.getName());
                 if(team!=null&&team.hasEntry(other.getName())&&!team.allowFriendlyFire())return deny("same-team friendly fire is disabled");

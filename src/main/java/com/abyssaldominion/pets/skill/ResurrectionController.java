@@ -47,6 +47,9 @@ public final class ResurrectionController implements Listener {
         if(event.isCancelled())return;
         service.plugin().getServer().getScheduler().runTask(service.plugin(),()->{
             var player=r.player();if(!player.isOnline()||player.isDead()||player.getHealth()<=0)return;
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION,900,1));
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.ABSORPTION,100,1));
+            player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.FIRE_RESISTANCE,800,0));
             double target=r.skill().amountAt(r.data().tier(),r.pet().maxTier());
             skills.heal(player,Math.max(0,target-player.getHealth()));
             skills.feedback(player,player,r.pet(),r.skill());

@@ -8,6 +8,11 @@ import org.bukkit.entity.Player;
 
 /** Runtime resolution keeps model parsing independent from Paper registries. */
 public final class Sounds {
+    private static final class Symbols {
+        static final java.util.Map<String,org.bukkit.NamespacedKey> keys =
+                org.bukkit.Registry.SOUNDS.keyStream().filter(k -> k.getNamespace().equals("minecraft"))
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(k -> k.getKey().replace('.', '_').toUpperCase(Locale.ROOT), k -> k, (a,b) -> a));
+    }
     private Sounds() {}
 
     public static void play(Player player, Location location, String configured, float volume, float pitch) {
@@ -16,7 +21,9 @@ public final class Sounds {
             player.playSound(location, configured, SoundCategory.PLAYERS, volume, pitch);
         } else {
             // Legacy API symbols are not sound keys: e.g. ENDER_DRAGON contains an underscore.
-            player.playSound(location, Sound.valueOf(configured.toUpperCase(Locale.ROOT)),
+            var key = Symbols.keys.get(configured.toUpperCase(Locale.ROOT));
+            if (key == null) return;
+            player.playSound(location, key.toString(),
                     SoundCategory.PLAYERS, volume, pitch);
         }
     }

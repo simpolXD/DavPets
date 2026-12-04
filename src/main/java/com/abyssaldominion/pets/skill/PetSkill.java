@@ -51,8 +51,8 @@ public final class PetSkill {
         if(action==SkillAction.RESURRECT&&manual)throw new IllegalArgumentException("Resurrection is automatic, not a manual skill");
         double low=number(s,"chance.min",min,0,100),high=number(s,"chance.max",max,0,100);
         if(low>high)throw new IllegalArgumentException(pet+"/"+key+": minimum probability exceeds maximum");
-        int cd=integer(s,"cooldown-seconds",action==SkillAction.RESURRECT?300:cooldown,action==SkillAction.RESURRECT?300:18,86400);
-        int ticks=s.contains("duration-ticks")?integer(s,"duration-ticks",60,1,200):(int)Math.round(number(s,"duration-seconds",3,.05,10)*20);
+        int cd=integer(s,"cooldown-seconds",action==SkillAction.RESURRECT?300:cooldown,action==SkillAction.RESURRECT?300:1,86400);
+        int ticks=s.contains("duration-ticks")?integer(s,"duration-ticks",60,1,action==SkillAction.GOLEMS?600:200):(int)Math.round(number(s,"duration-seconds",3,.05,action==SkillAction.GOLEMS?30:10)*20);
         int amp=integer(s,"amplifier",0,0,1);
         double limit=action==SkillAction.RESURRECT?20:4;
         double amount=number(s,"amount",0,0,limit),top=number(s,"amount-max",amount,0,limit);
@@ -63,7 +63,7 @@ public final class PetSkill {
         SkillTarget t=SkillTarget.byId(s.getString("target",self?"self":"enemy"));
         if(t==null||(self&&t!=SkillTarget.SELF))throw new IllegalArgumentException(pet+"/"+key+": invalid skill target");
         String potion=s.getString("effect",s.getString("potion","")).toLowerCase(Locale.ROOT);
-        if(action==SkillAction.POTION&&!Set.of("darkness","weakness","slowness","speed","night_vision","regeneration","fire_resistance").contains(potion))
+        if(action==SkillAction.POTION&&!Set.of("glowing","darkness","weakness","slowness","speed","night_vision","regeneration","fire_resistance").contains(potion))
             throw new IllegalArgumentException("Unsupported potion '"+potion+"'");
         String particle=s.getString("particle","");
         if (!particle.isBlank()) {

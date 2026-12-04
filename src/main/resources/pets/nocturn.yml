@@ -1,8 +1,8 @@
 schema-version: 2
 name: Nocturn
-description: Darkness / Debuffs
+description: The Debuff
 lore:
-- Darkness / Debuffs companion.
+- Blind, weaken and slow the aggressor for four seconds.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#4338CA'
@@ -20,11 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: night_vision
-  value: '1'
-- id: damage_multiplier
-  value: 1.01 + (%tier% - 1) * 0.03 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: echo_shard
@@ -41,23 +37,17 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  eclipse_veil:
-    name: Eclipse Veil
-    description: Three seconds of Darkness and Weakness I; cooldown prevents continuous
-      lock.
-    type: potion
-    trigger: melee_attack
-    manual: false
-    cooldown-seconds: 27
+  cripple:
+    name: Cripple
+    type: cripple
+    trigger: take_damage
+    cooldown-seconds: 5
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 0
-    amount-max: 0
-    duration-seconds: 3
-    particle: smoke
-    sound: entity_enderman_ambient
-    effect: darkness
+      min: 20
+      max: 20
+    duration-seconds: 4
+    amplifier: 0
+    description: Blind, weaken and slow the aggressor for four seconds.
 tier-up-effects: []
 tier-up-messages:
   1:

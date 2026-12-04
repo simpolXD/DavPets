@@ -52,8 +52,14 @@ public final class CombatListener implements Listener {
                 if(!target.isDead())service.skills().trigger(attacker,trigger,target);
             });
         }
+        LivingEntity aggressor = null;
+        if (event instanceof EntityDamageByEntityEvent hit) {
+            if (hit.getDamager() instanceof Projectile shot && shot.getShooter() instanceof LivingEntity shooter) aggressor = shooter;
+            else if (hit.getDamager() instanceof LivingEntity living) aggressor = living;
+        }
+        final LivingEntity sourceEntity = aggressor;
         if(victim!=null)service.plugin().getServer().getScheduler().runTask(service.plugin(),()->{
-            if(event.isCancelled())return;service.grantTrigger(victim,Trigger.TAKE_DAMAGE,applied);service.skills().trigger(victim,Trigger.TAKE_DAMAGE,attacker);
+            if(event.isCancelled())return;service.grantTrigger(victim,Trigger.TAKE_DAMAGE,applied);service.skills().trigger(victim,Trigger.TAKE_DAMAGE,sourceEntity);
         });
     }
     @EventHandler(priority=EventPriority.MONITOR)

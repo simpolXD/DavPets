@@ -1,8 +1,8 @@
 schema-version: 2
 name: Azrath
-description: Healing / Resurrection
+description: The Resurrector
 lore:
-- Healing / Resurrection companion.
+- Survive fatal damage with a virtual totem.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#06B6D4'
@@ -20,9 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: self_heal
-  value: 0.25 + (%tier% - 1) * 0.50 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: totem_of_undying
@@ -39,39 +37,20 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  soul_mend:
-    name: Soul Mend
-    description: Recover bounded HP through the regain-health event flow.
-    type: heal
-    trigger: take_damage
-    manual: false
-    cooldown-seconds: 24
-    chance:
-      min: 5.0
-      max: 15.0
-    amount: 1
-    amount-max: 3
-    duration-seconds: 3
-    particle: heart
-    sound: entity_experience_orb_pickup
-    target: self
   last_covenant:
     name: Last Covenant
-    description: Automatic virtual totem rescue; held real totems take priority. Minimum
-      300s owner/instance cooldown.
     type: resurrect
     trigger: resurrect
-    manual: false
     cooldown-seconds: 300
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 4
-    amount-max: 6
+      min: 100
+      max: 100
     duration-seconds: 3
+    amplifier: 0
+    amount: 1
     particle: totem_of_undying
     sound: item_totem_use
-    target: self
+    description: Survive fatal damage with a virtual totem.
 tier-up-effects: []
 tier-up-messages:
   1:

@@ -74,7 +74,7 @@ protection:
   - Residence
   safe-zones: []
 summons:
-  owner-limit: 2
+  owner-limit: 5
   server-limit: 64
 flight:
   deny-in-combat: true

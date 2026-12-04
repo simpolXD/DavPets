@@ -1,8 +1,8 @@
 schema-version: 2
 name: Vorthak
-description: Tank / Defense
+description: The Tanker
 lore:
-- Tank / Defense companion.
+- Reduce incoming damage by 30% and gain ten hearts.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#64748B'
@@ -22,9 +22,9 @@ xp-gain-methods:
   conditions: []
 effects:
 - id: damage_reduction
-  value: 0.04 + (%tier% - 1) * 0.08 / 59
-- id: knockback_resistance
-  value: 0.03 + (%tier% - 1) * 0.07 / 59
+  value: '0.3'
+- id: max_health
+  value: '20'
 activate-conditions: []
 grant-permission: ''
 icon: shield
@@ -40,26 +40,7 @@ spawn-egg:
   item: shield
   withdrawable: true
   withdraw-cost-tiers: 0
-skills:
-  obsidian_aegis:
-    name: Obsidian Aegis
-    description: Four-second damage reduction ward; all pet reductions share a 35%
-      cap.
-    type: ward
-    trigger: take_damage
-    manual: false
-    cooldown-seconds: 28
-    chance:
-      min: 5.0
-      max: 15.0
-    amount: 0
-    amount-max: 0
-    duration-seconds: 4
-    particle: enchant
-    sound: item_shield_block
-    target: self
-    ward: 0.15
-    ward-max: 0.2
+skills: {}
 tier-up-effects: []
 tier-up-messages:
   1:

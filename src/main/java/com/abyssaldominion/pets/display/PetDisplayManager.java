@@ -75,7 +75,7 @@ public final class PetDisplayManager {
         this.plugin = plugin;
         this.service = service;
         this.settings = settings;
-        this.tagKey = new NamespacedKey((Plugin)plugin, "pet_display");
+        this.tagKey = AbyssalPetsPlugin.compatibilityKey("pet_display");
     }
 
     public void start() {
@@ -229,7 +229,7 @@ public final class PetDisplayManager {
             return;
         }
         PetData data = this.service.petData(player, pet);
-        int n = level = data == null ? 1 : data.level();
+        int n = level = data == null ? 1 : data.tier();
         if (level == display.level && pet.name().equals(display.petName)) {
             return;
         }

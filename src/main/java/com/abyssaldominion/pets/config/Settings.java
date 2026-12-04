@@ -63,7 +63,7 @@ public final class Settings {
             check(y, "balance.bonus-per-victim-hp", 0, 4);
             check(y, "balance.pvp-bonus-per-victim-hp", 0, 2);
             check(y, "balance.pvp-scaling", 0, 1);
-            check(y, "summons.owner-limit", 1, 2);
+            check(y, "summons.owner-limit", 1, 5);
             check(y, "summons.server-limit", 1, 128);
             check(y, "anti-farming.max-xp-per-award", 1, 1000000);
             check(y, "anti-farming.max-xp-per-second", 1, 1000000);
@@ -157,7 +157,7 @@ public final class Settings {
             }
         }
         if (y.isSet("summons.owner-limit")) {
-            check(y, "summons.owner-limit", 1, 2);
+            check(y, "summons.owner-limit", 1, 5);
         }
         if (y.isSet("summons.server-limit")) {
             check(y, "summons.server-limit", 1, 128);

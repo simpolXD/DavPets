@@ -17,9 +17,9 @@ import org.bukkit.event.entity.*;
 import org.bukkit.potion.PotionEffect;
 
 /** Main-thread coordinator. Cooldown authority is persistent, not in this runtime. */
-public final class SkillManager {
+public final class SkillManager implements org.bukkit.event.Listener {
     private record Proc(Pet pet, PetSkill skill) {}
-    private record HitPlan(Player owner, LivingEntity victim, List<Proc> procs) {}
+    private record HitPlan(Player owner, LivingEntity victim, List<Proc> procs, double siphon, double marginalHealthLoss) {}
     private record Ward(String pet, long until, double reduction) {}
     private static final class Burn {
         final Player owner;
@@ -68,6 +68,7 @@ public final class SkillManager {
         if (started) return;
         started = true;
         var events = plugin.getServer().getPluginManager();
+        events.registerEvents(this, plugin);
         events.registerEvents(summons, plugin);
         events.registerEvents(resurrection, plugin);
         summons.recover();
@@ -103,23 +104,29 @@ public final class SkillManager {
                         ? EffectType.ARROW_DAMAGE_MULTIPLIER : EffectType.DAMAGE_MULTIPLIER) - 1);
         var procs = new ArrayList<Proc>();
         double requested = passive;
+        double siphon = 0;
         for (Pet pet : service.activePets(owner)) {
             for (PetSkill s : pet.skills()) {
-                if ((s.action() == SkillAction.DAMAGE || s.action() == SkillAction.LIGHTNING)
-                        && Objects.equals(s.trigger(), trigger.name()) && available(owner, pet, s) && rolls(owner, pet, s)) {
+                if ((s.action() == SkillAction.SIPHON || s.action() == SkillAction.DAMAGE || s.action() == SkillAction.LIGHTNING)
+                        && (Objects.equals(s.trigger(), trigger.name()) || s.trigger().equals("ATTACK_HIT")) && available(owner, pet, s) && rolls(owner, pet, s)) {
                     reserved.add(key(owner, pet, s));
                     procs.add(new Proc(pet, s));
-                    requested += s.amountAt(service.petData(owner, pet).tier(), pet.maxTier());
+                    if (s.action() == SkillAction.SIPHON) siphon += s.amountAt(service.petData(owner,pet).tier(),pet.maxTier());
+                    else requested += s.amountAt(service.petData(owner, pet).tier(), pet.maxTier());
                 }
             }
         }
-        double actual = takeBudget(owner, target, requested);
+        double actual = passive + siphon + (requested > passive ? takeBudget(owner, target, requested - passive) : 0);
         if (actual <= passive) {
             for (var proc : procs) reserved.remove(key(owner, proc.pet(), proc.skill()));
             procs.clear();
         }
-        if (actual > 0) event.setDamage(event.getDamage() + actual);
-        if (!procs.isEmpty()) hits.put(event, new HitPlan(owner, target, List.copyOf(procs)));
+        double baseDamage = event.getDamage();
+        if (actual > siphon) event.setDamage(baseDamage + actual - siphon);
+        double withoutSiphon = Math.min(target.getHealth(), Math.max(0, event.getFinalDamage()));
+        if (siphon > 0) event.setDamage(baseDamage + actual);
+        double marginal = Math.max(0, Math.min(target.getHealth(), event.getFinalDamage()) - withoutSiphon);
+        if (!procs.isEmpty()) hits.put(event, new HitPlan(owner, target, List.copyOf(procs), siphon, marginal));
     }
 
     /** MONITOR: observe outcome, release reservations, never modify the event. */
@@ -130,8 +137,11 @@ public final class SkillManager {
             reserved.remove(key(hit.owner(), proc.pet(), proc.skill()));
             if (event.isCancelled() || event.getFinalDamage() <= 0
                     || !service.startCooldown(hit.owner(), proc.pet(), proc.skill())) continue;
+            double transferred = hit.siphon() > 0 ? Math.min(event.getFinalDamage(), hit.marginalHealthLoss())
+                    * proc.skill().amountAt(service.petData(hit.owner(), proc.pet()).tier(), proc.pet().maxTier()) / hit.siphon() : 0;
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (!service.eligible(hit.owner(), proc.pet())) return;
+                if (proc.skill().action() == SkillAction.SIPHON) heal(hit.owner(), transferred);
                 if (proc.skill().action() == SkillAction.LIGHTNING
                         && protection.allows(hit.owner(), hit.victim(), PetActionEvent.Action.DAMAGE)) {
                     hit.victim().getWorld().strikeLightningEffect(hit.victim().getLocation());
@@ -147,8 +157,9 @@ public final class SkillManager {
         if (DamageContext.active() || owner == null || trigger == null || !settings.skillsEnabled()) return;
         for (Pet pet : service.activePets(owner)) {
             for (PetSkill s : pet.skills()) {
-                if (!Objects.equals(s.trigger(), trigger.name())
+                if (!(Objects.equals(s.trigger(), trigger.name()) || s.trigger().equals("ATTACK_HIT") && (trigger == Trigger.MELEE_ATTACK || trigger == Trigger.ARROW_ATTACK))
                         || s.action() == SkillAction.RESURRECT
+                        || s.action() == SkillAction.SIPHON
                         || s.action() == SkillAction.DAMAGE
                         || s.action() == SkillAction.LIGHTNING
                         || !available(owner, pet, s) || !rolls(owner, pet, s)) continue;
@@ -181,7 +192,7 @@ public final class SkillManager {
             case HEAL, WARD -> PetActionEvent.Action.HEAL;
             case POTION -> s.target() == SkillTarget.SELF ? PetActionEvent.Action.HEAL : PetActionEvent.Action.DEBUFF;
             case KNOCKBACK -> PetActionEvent.Action.KNOCKBACK;
-            case SUMMON -> PetActionEvent.Action.SUMMON;
+            case SUMMON, GOLEMS -> PetActionEvent.Action.SUMMON;
             case FLIGHT -> PetActionEvent.Action.FLIGHT;
             case RESURRECT -> PetActionEvent.Action.RESURRECT;
             default -> PetActionEvent.Action.DAMAGE;
@@ -192,7 +203,7 @@ public final class SkillManager {
         LivingEntity target = s.target() == SkillTarget.SELF ? owner : enemy;
         if (!available(owner, pet, s) || !protection.allows(owner, target, policy(s))) return false;
         if (s.action() == SkillAction.FLIGHT && !flight.canStart(owner)) return false;
-        if (s.action() == SkillAction.SUMMON && !summons.canStart(owner, enemy)) return false;
+        if ((s.action() == SkillAction.SUMMON || s.action() == SkillAction.GOLEMS) && !summons.canStart(owner, enemy)) return false;
         String key = key(owner, pet, s);
         if (!reserved.add(key)) return false;
         try {
@@ -201,6 +212,48 @@ public final class SkillManager {
             if (d == null) return false;
             double amount = s.amountAt(d.tier(), pet.maxTier());
             switch (s.action()) {
+                case DISINTEGRATE -> {
+                    var equipment = target.getEquipment();
+                    if (equipment != null) {
+                        for (var slot : List.of(org.bukkit.inventory.EquipmentSlot.HEAD, org.bukkit.inventory.EquipmentSlot.CHEST,
+                                org.bukkit.inventory.EquipmentSlot.LEGS, org.bukkit.inventory.EquipmentSlot.FEET)) {
+                            var item = equipment.getItem(slot);
+                            if (item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable meta && !meta.isUnbreakable()) {
+                                int maximum = meta.hasMaxDamage() ? meta.getMaxDamage() : item.getType().getMaxDurability();
+                                if (maximum <= 0) continue;
+                                long wear = (long) meta.getDamage() + Math.round(amount);
+                                if (wear >= maximum) equipment.setItem(slot, null);
+                                else { meta.setDamage((int) wear); item.setItemMeta(meta); equipment.setItem(slot, item); }
+                            }
+                        }
+                    }
+                }
+                case SUPPRESS_FIRE -> {
+                    var type = org.bukkit.potion.PotionEffectType.FIRE_RESISTANCE;
+                    var prior = target.getPotionEffect(type);
+                    target.removePotionEffect(type);
+                    if (prior != null && (prior.isInfinite() || prior.getDuration() > s.durationTicks())) {
+                        var remaining = prior.isInfinite() ? -1 : prior.getDuration() - s.durationTicks();
+                        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                            var data = target.getPersistentDataContainer();
+                            if (!target.isValid() || data.getOrDefault(lockKey(),org.bukkit.persistence.PersistentDataType.LONG,0L) > service.now()+50) return;
+                            data.remove(lockKey());
+                            target.addPotionEffect(new PotionEffect(type, remaining, prior.getAmplifier(), prior.isAmbient(), prior.hasParticles(), prior.hasIcon()));
+                        }, s.durationTicks());
+                    }
+                    target.getPersistentDataContainer().set(lockKey(), org.bukkit.persistence.PersistentDataType.LONG, service.now()+50L*s.durationTicks());
+                }
+                case CRIPPLE -> {
+                    for (var type : List.of(org.bukkit.potion.PotionEffectType.SLOWNESS, org.bukkit.potion.PotionEffectType.WEAKNESS, org.bukkit.potion.PotionEffectType.BLINDNESS))
+                        addPotion(target, type, s.durationTicks(), s.amplifier());
+                }
+                case THUNDER -> {
+                    var bolt = target.getWorld().strikeLightning(target.getLocation());
+                    bolt.setFlashCount(0);
+                    bolt.getPersistentDataContainer().set(boltKey(), org.bukkit.persistence.PersistentDataType.STRING, owner.getUniqueId().toString());
+                    bolt.getPersistentDataContainer().set(AbyssalPetsPlugin.compatibilityKey("victim"), org.bukkit.persistence.PersistentDataType.STRING,target.getUniqueId().toString());
+                    bolt.getPersistentDataContainer().set(AbyssalPetsPlugin.compatibilityKey("scale"), org.bukkit.persistence.PersistentDataType.DOUBLE,amount);
+                }
                 case SkillAction.HEAL -> heal(owner, amount);
                 case SkillAction.WARD -> {
                     heal(owner, amount);
@@ -209,7 +262,7 @@ public final class SkillManager {
                                     s.wardAt(d.tier(), pet.maxTier())));
                 }
                 case SkillAction.POTION -> {
-                    addPotion(target, org.bukkit.potion.PotionEffectType.getByName(s.potionName()),
+                    addPotion(target, Registry.MOB_EFFECT.get(NamespacedKey.minecraft(s.potionName())),
                             (int) s.durationTicks(), (int) s.amplifier());
                     if (s.potionName().equals("darkness")) {
                         addPotion(target, org.bukkit.potion.PotionEffectType.WEAKNESS,
@@ -257,7 +310,7 @@ public final class SkillManager {
                     double dealt = damage(owner, enemy, amount, "drain");
                     if (dealt > 0) heal(owner, Math.min(2, dealt * s.drainFraction()));
                 }
-                case SkillAction.SUMMON -> { if (!summons.start(owner, pet, s, enemy)) return false; }
+                case SkillAction.GOLEMS, SUMMON -> { if (!summons.start(owner, pet, s, enemy)) return false; }
                 case SkillAction.FLIGHT -> { if (!flight.start(owner, pet, s)) return false; }
                 case SkillAction.RESURRECT -> throw new IllegalStateException("Resurrection cannot be cast");
             }
@@ -371,6 +424,30 @@ public final class SkillManager {
         budget.prune(now);
     }
 
+    private NamespacedKey lockKey() { return AbyssalPetsPlugin.compatibilityKey("fire_lock_until"); }
+    private NamespacedKey boltKey() { return AbyssalPetsPlugin.compatibilityKey("thunder_owner"); }
+    @org.bukkit.event.EventHandler(ignoreCancelled=true)
+    public void potionChange(EntityPotionEffectEvent event) {
+        if (event.getNewEffect()==null || event.getNewEffect().getType()!=org.bukkit.potion.PotionEffectType.FIRE_RESISTANCE) return;
+        var data=event.getEntity().getPersistentDataContainer();
+        if (data.getOrDefault(lockKey(),org.bukkit.persistence.PersistentDataType.LONG,0L)>service.now()) event.setCancelled(true);
+        else data.remove(lockKey());
+    }
+    @org.bukkit.event.EventHandler(priority=org.bukkit.event.EventPriority.LOW,ignoreCancelled=true)
+    public void thunderDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof LightningStrike bolt)) return;
+        var data=bolt.getPersistentDataContainer();
+        var owner=data.get(boltKey(),org.bukkit.persistence.PersistentDataType.STRING);
+        if (owner==null) return;
+        if (!(event.getEntity() instanceof LivingEntity target) || target.getUniqueId().toString().equals(owner)
+            || !target.getUniqueId().toString().equals(data.get(AbyssalPetsPlugin.compatibilityKey("victim"),org.bukkit.persistence.PersistentDataType.STRING))
+            || !protection.allows(Bukkit.getPlayer(UUID.fromString(owner)),target,PetActionEvent.Action.DAMAGE)) event.setCancelled(true);
+        else event.setDamage(event.getDamage()*data.getOrDefault(AbyssalPetsPlugin.compatibilityKey("scale"),org.bukkit.persistence.PersistentDataType.DOUBLE,1d));
+    }
+    @org.bukkit.event.EventHandler(ignoreCancelled=true)
+    public void thunderFire(org.bukkit.event.block.BlockIgniteEvent event) {
+        if (event.getIgnitingEntity() instanceof LightningStrike bolt && bolt.getPersistentDataContainer().has(boltKey())) event.setCancelled(true);
+    }
     public void recoverPlayer(Player p) { flight.recover(p); }
 
     public void clear(Player p) {
@@ -391,6 +468,7 @@ public final class SkillManager {
 
     public void shutdown() {
         clearAll();
+        HandlerList.unregisterAll(this);
         HandlerList.unregisterAll(resurrection);
         HandlerList.unregisterAll(summons);
         started = false;

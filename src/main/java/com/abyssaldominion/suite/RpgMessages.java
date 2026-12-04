@@ -15,7 +15,7 @@ import java.util.Properties;
 import java.util.WeakHashMap;
 import java.util.regex.Pattern;
 
-/** Identical, dependency-free presentation contract embedded by each suite member. */
+/** Dependency-free presentation contract for Pets. */
 public final class RpgMessages {
     public static final String AUTHOR = "simp0ol";
     public static final String UNKNOWN_DATE = "Unknown (not recorded)";
@@ -44,8 +44,6 @@ public final class RpgMessages {
                 .decoration(TextDecoration.OBFUSCATED, false)
                 .decoration(TextDecoration.BOLD, false)
                 .append(Component.text("[", MUTED))
-                .append(Component.text("Abyssal Dominion", PRIMARY))
-                .append(Component.text(" · ", MUTED))
                 .append(Component.text(clean(module), ACCENT))
                 .append(Component.text("] ", MUTED))
                 .append(Component.text(clean(text), color));

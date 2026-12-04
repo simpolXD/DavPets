@@ -1,9 +1,9 @@
-name: AbyssalDominionPets
-version: 2.0.0
+name: Pets
+version: ${project.version}
 main: com.abyssaldominion.pets.AbyssalPetsPlugin
-api-version: '26.2'
+api-version: '26.1'
 softdepend: [PlaceholderAPI]
-description: Config-driven Tier progression and multiple active pets for Paper 26.2.
+description: Config-driven Tier progression and multiple active pets for Paper 26.1+.
 authors: [simp0ol]
 commands:
   pets:
@@ -12,7 +12,7 @@ commands:
     aliases: [petmenu]
 
   abyssalpets:
-    description: AbyssalDominionPets administration command.
+    description: Pets administration command.
     usage: /abyssalpets <reload|give|take|xp|egg|activate|deactivate|list|slots|validate|version>
     aliases: [apets, adpets, abyssaldominionpets]
 permissions:

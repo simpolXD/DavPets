@@ -1,12 +1,13 @@
-# AbyssalDominionPets
+# Pets
 
-Config-driven tier progression and multiple active pets for Paper 26.2.
+Config-driven Tier progression, skills, and multiple active pets for Paper.
 
 ## Overview
 
-AbyssalDominionPets is a Paper plugin that gives players configurable pets with
-tiered progression, skills, guardians, and persistent data storage. It is built
-for Paper 26.2 (API `26.2.build.135-stable`) and targets Java 25.
+Pets is a Paper plugin with ten bundled pet definitions, multiple active pets,
+configurable Tier progression and skills, and persistent SQLite storage. This
+release is built against Paper 26.1.2 build 74 (minimum descriptor API 26.1)
+and requires Java 25.
 
 ## Build
 
@@ -19,12 +20,12 @@ mvn clean package
 The compiled JAR is produced at:
 
 ```
-target/AbyssalDominionPets-2.0.0.jar
+target/Pets-2.1.1.jar
 ```
 
 ## Running
 
-1. Place `AbyssalDominionPets-2.0.0.jar` in your Paper server's `plugins/` folder.
+1. Place `Pets-2.1.1.jar` in your Paper server's `plugins/` folder.
 2. Start the server. The plugin will generate `config.yml` and `messages.yml`
    on first run if they are absent.
 3. Reload with `/abyssalpets reload` (operator permission) or restart the server.
@@ -34,7 +35,7 @@ target/AbyssalDominionPets-2.0.0.jar
 | Command | Aliases | Description |
 |---|---|---|
 | `/pets` | `petmenu` | Open the pet menu. |
-| `/abyssalpets` | `apets`, `adpets`, `abyssaldominionpets` | Administration command. |
+| `/abyssalpets` | `apets`, `adpets` | Administration command. |
 
 Administration subcommands: `reload`, `give`, `take`, `xp`, `egg`, `activate`,
 `deactivate`, `list`, `slots`, `validate`, `version`, plus tiering and egg-admin
@@ -53,8 +54,18 @@ surfaces described in `docs/STORAGE.md`.
 ## Data Storage
 
 All player data is stored in an authoritative SQLite database at
-`<server-data>/plugins/AbyssalDominionPets/pets.db`. See `docs/STORAGE.md` for
+`<server-data>/plugins/Pets/pets.db`. See `docs/STORAGE.md` for
 the schema, locking, and migration behaviour.
+
+## Upgrading an earlier installation
+
+1. Stop the server. Back up the entire previous Pets data directory and the old JAR. Preserve all files, including SQLite/WAL files and the signing key.
+2. Remove the old JAR from `plugins/`. If the previous data directory is not named `Pets`, rename that whole directory to `plugins/Pets`. Do not merge folders or replace an existing destination. If both paths exist, stop and identify which has the authoritative data before proceeding.
+3. Install the new JAR and start. Confirm the plugin loads and existing profiles and eggs are present before removing the backup. The plugin refuses to initialize while the old data path is still present, to avoid silently opening an empty database.
+
+Historical item keys, egg signatures, permission nodes, and command aliases remain compatible. Prior non-SQLite storage still requires the existing offline migration procedure in [the storage guide](docs/STORAGE.md).
+
+Download the binary from the [Pets 2.1.1 release](https://github.com/simpolXD/Pets/releases/tag/v2.1.1).
 
 ## Tests
 
@@ -62,7 +73,7 @@ the schema, locking, and migration behaviour.
 mvn test
 ```
 
-Target: 70 tests, 0 failures, 0 errors.
+Release build: 72 tests, 0 failures, 0 errors.
 
 ## License
 

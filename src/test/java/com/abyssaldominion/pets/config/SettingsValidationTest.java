@@ -21,7 +21,7 @@ class SettingsValidationTest {
         invalid.put("balance.bonus-window-millis", 0);
         invalid.put("balance.passive-damage-cap", 0.5);
         invalid.put("balance.pvp-bonus-per-victim-hp", -0.1);
-        invalid.put("summons.owner-limit", 3);
+        invalid.put("summons.owner-limit", 6);
         invalid.put("summons.server-limit", 0);
         invalid.put("anti-farming.max-xp-per-award", 0);
         invalid.put("protection.safe-zones", List.of(Map.of("world", "world", "min-x", 0)));

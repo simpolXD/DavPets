@@ -45,7 +45,7 @@ def run(args):
     work.mkdir(parents=True, exist_ok=True)
     with (work / '.pets-smoke.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        (work / '.pets-smoke-owned').write_text('AbyssalDominionPets isolated smoke workspace\n')
+        (work / '.pets-smoke-owned').write_text('Pets isolated smoke workspace\n')
         if not (work / 'server.jar').exists():
             shutil.copy2(source / 'server.jar', work / 'server.jar')
             for name in ('libraries', 'versions', 'cache'):
@@ -57,7 +57,7 @@ def run(args):
         if not args.plugin_jar or not args.plugin_jar.is_file():
             raise ValueError('--plugin-jar must name the newly built artifact')
         plugins = work / 'plugins'; plugins.mkdir(exist_ok=True)
-        shutil.copy2(args.plugin_jar, plugins / 'AbyssalDominionPets-2.0.0.jar')
+        shutil.copy2(args.plugin_jar, plugins / 'Pets-under-test.jar')
         papi = plugins / 'PlaceholderAPI.jar'
         if args.papi_jar:
             shutil.copy2(args.papi_jar, papi)
@@ -72,7 +72,7 @@ def run(args):
             'simulation-distance=2', 'spawn-protection=0', 'level-name=smoke-world',
             'level-type=minecraft:flat', 'generate-structures=false',
             'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}',
-            'motd=AbyssalDominionPets isolated verification', 'pause-when-empty-seconds=-1',
+            'motd=Pets isolated verification', 'pause-when-empty-seconds=-1',
         ]) + '\n')
         log = work / ('console-papi.log' if args.papi_jar else 'console-base.log')
         command = [str(args.java), '-Xms256M', '-Xmx1536M', '--enable-native-access=ALL-UNNAMED',
@@ -114,7 +114,7 @@ def run(args):
             proc.kill(); exit_code = proc.wait()  # Exact owned disposable process, never a production PID.
         text = ''.join(lines)
         enabled = 'enabled with 10 pets; transactional schema 2' in text
-        failure = 'Pets startup rejected' in text or 'Error occurred while enabling AbyssalDominionPets' in text
+        failure = 'Pets startup rejected' in text or 'Error occurred while enabling Pets' in text
         report = {'ready': ready, 'plugin_enabled': enabled, 'startup_rejected': failure,
                   'exit_code': exit_code, 'timed_out': timed_out, 'console_commands_sent': commands if commands_sent else [],
                   'log': str(log), 'papi_present': bool(args.papi_jar), 'bound_port': port,

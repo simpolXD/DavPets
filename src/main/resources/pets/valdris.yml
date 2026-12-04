@@ -1,8 +1,8 @@
 schema-version: 2
 name: Valdris
-description: Divine Healing / Protection
+description: The Healer
 lore:
-- Divine Healing / Protection companion.
+- Gain four seconds of Regeneration I.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#D97706'
@@ -20,11 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: damage_reduction
-  value: 0.02 + (%tier% - 1) * 0.04 / 59
-- id: self_heal
-  value: 0.15 + (%tier% - 1) * 0.25 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: golden_apple
@@ -41,24 +37,19 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  divine_sanctuary:
-    name: Divine Sanctuary
-    description: Bounded heal and four-second ward. Never grants resurrection.
-    type: ward
+  mend:
+    name: Mend
+    type: potion
     trigger: take_damage
-    manual: false
-    cooldown-seconds: 30
+    cooldown-seconds: 6
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 1
-    amount-max: 3
+      min: 25
+      max: 25
     duration-seconds: 4
-    particle: heart
-    sound: block_amethyst_block_chime
+    amplifier: 0
+    effect: regeneration
     target: self
-    ward: 0.08
-    ward-max: 0.15
+    description: Gain four seconds of Regeneration I.
 tier-up-effects: []
 tier-up-messages:
   1:

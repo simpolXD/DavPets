@@ -6,6 +6,7 @@ package com.abyssaldominion.pets.pet;
 import java.util.Locale;
 
 public enum Trigger {
+    ATTACK_HIT("attack_hit"),
     MELEE_ATTACK("melee_attack"),
     ARROW_ATTACK("arrow_attack"),
     MOB_KILL("mob_kill"),

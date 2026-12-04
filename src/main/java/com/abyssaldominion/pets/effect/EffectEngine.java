@@ -14,7 +14,7 @@ public final class EffectEngine {
     private final AbyssalPetsPlugin plugin;private final PetService service;private final Settings settings;
     private final Map<EffectType,NamespacedKey> keys=new EnumMap<>(EffectType.class);
     private final Map<UUID,Long> nextHeal=new HashMap<>();
-    public EffectEngine(AbyssalPetsPlugin plugin,PetService service,Settings settings){this.plugin=plugin;this.service=service;this.settings=settings;for(var type:EffectType.values())keys.put(type,new NamespacedKey(plugin,"pet_"+type.key()));}
+    public EffectEngine(AbyssalPetsPlugin plugin,PetService service,Settings settings){this.plugin=plugin;this.service=service;this.settings=settings;for(var type:EffectType.values())keys.put(type,AbyssalPetsPlugin.compatibilityKey("pet_"+type.key()));}
     private EnumMap<EffectType,Double> compute(Player player){
         var totals=new EnumMap<EffectType,Double>(EffectType.class);
         for(Pet pet:service.activePets(player)){
@@ -32,7 +32,7 @@ public final class EffectEngine {
             case DAMAGE_REDUCTION,FIRE_RESISTANCE,FALL_DAMAGE_REDUCTION->settings.number("balance.reduction-cap",.35);
             case DODGE_CHANCE->settings.number("balance.dodge-cap",.15);
             case MOVEMENT_SPEED->settings.number("balance.movement-cap",.25);
-            case ARMOR->4;case KNOCKBACK_RESISTANCE->.20;case ATTACK_SPEED,MINING_SPEED->.15;case SAFE_FALL->3;case PET_XP_MULTIPLIER->2;
+            case MAX_HEALTH->20;case ARMOR->4;case KNOCKBACK_RESISTANCE->.20;case ATTACK_SPEED,MINING_SPEED->.15;case SAFE_FALL->3;case PET_XP_MULTIPLIER->2;
             default->1;
         };return Math.clamp(value,type.defaultValue(),max);
     }
@@ -48,6 +48,7 @@ public final class EffectEngine {
             if(old!=null&&Math.abs(old.getAmount()-amount)<.000001)continue;
             if(old!=null)instance.removeModifier(key);
             if(amount>.000001)instance.addTransientModifier(new AttributeModifier(key,amount,type.operation()));
+            if(type==EffectType.MAX_HEALTH && p.getHealth()>instance.getValue())p.setHealth(instance.getValue());
         }
     }
     public void applyPotions(Player p){
@@ -67,12 +68,12 @@ public final class EffectEngine {
         }
     }
     public void clearAttributes(Player p){
-        for(var type:EffectType.values())if(type.category()==EffectType.Category.ATTRIBUTE){var attr=type.attribute();if(attr==null)continue;var instance=p.getAttribute(attr);if(instance!=null&&instance.getModifier(keys.get(type))!=null)instance.removeModifier(keys.get(type));}
+        for(var type:EffectType.values())if(type.category()==EffectType.Category.ATTRIBUTE){var attr=type.attribute();if(attr==null)continue;var instance=p.getAttribute(attr);if(instance!=null&&instance.getModifier(keys.get(type))!=null){instance.removeModifier(keys.get(type));if(type==EffectType.MAX_HEALTH && p.getHealth()>instance.getValue())p.setHealth(instance.getValue());}}
     }
     /** Remove only the old plugin's named persistent bonuses, never lifesteal's base maximum. */
     public void recoverLegacyAttributes(Player p){
         for(String id:List.of("max_health","attack_damage")){
-            var attr=Registry.ATTRIBUTE.get(NamespacedKey.minecraft(id));if(attr==null)continue;var instance=p.getAttribute(attr);var key=new NamespacedKey(plugin,"pet_"+id);
+            var attr=Registry.ATTRIBUTE.get(NamespacedKey.minecraft(id));if(attr==null)continue;var instance=p.getAttribute(attr);var key=AbyssalPetsPlugin.compatibilityKey("pet_"+id);
             if(instance!=null&&instance.getModifier(key)!=null){instance.removeModifier(key);if(id.equals("max_health")&&p.getHealth()>instance.getValue())p.setHealth(Math.max(.01,instance.getValue()));}
         }
     }

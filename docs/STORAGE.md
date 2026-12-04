@@ -1,6 +1,6 @@
 # Storage, egg transactions, and recovery
 
-2.0.0 uses `pets.db` (SQLite schema 2) as the authoritative store. Ownership and the transfer ledger must commit in a single transaction; independent per-player YAML files cannot provide that guarantee. Human-readable versioned YAML is stored inside profile rows and exported asynchronously to `exports/<uuid>.yml`. Exports are **not** read back as authoritative state. Existing `playerdata/` is imported by the stopped-server migration tool, never rewritten automatically on login.
+Pets uses `pets.db` (SQLite schema 2) as the authoritative store. Ownership and the transfer ledger must commit in a single transaction; independent per-player YAML files cannot provide that guarantee. Human-readable versioned YAML is stored inside profile rows and exported asynchronously to `exports/<uuid>.yml`. Exports are **not** read back as authoritative state. Existing `playerdata/` is imported by the stopped-server migration tool, never rewritten automatically on login.
 
 ## Durability and concurrency
 

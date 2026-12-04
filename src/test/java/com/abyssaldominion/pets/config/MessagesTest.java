@@ -40,7 +40,7 @@ class MessagesTest {
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);
         verify(sender).sendMessage(output.capture());
         Component value=output.getValue();
-        assertEquals("[Abyssal Dominion · Pets] Your tome awaits <red>Guest</red> /pets",
+        assertEquals("[Pets] Your tome awaits <red>Guest</red> /pets",
                 PlainTextComponentSerializer.plainText().serialize(value));
         assertEquals(Key.key("minecraft:default"),value.font());
         assertEquals(TextDecoration.State.FALSE,value.decoration(TextDecoration.ITALIC));
@@ -49,7 +49,7 @@ class MessagesTest {
         Messages messages=messages(); CommandSender sender=mock(CommandSender.class);
         messages.send(sender,"missing-key");
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);verify(sender).sendMessage(output.capture());
-        assertEquals("[Abyssal Dominion · Pets] Missing message key: missing-key",
+        assertEquals("[Pets] Missing message key: missing-key",
                 PlainTextComponentSerializer.plainText().serialize(output.getValue()));
     }
 }

@@ -1,8 +1,8 @@
 schema-version: 2
 name: Netherclaw
-description: Fire / Burn
+description: The Fire God
 lore:
-- Fire / Burn companion.
+- Suppress fire resistance for five seconds.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#B91C1C'
@@ -20,9 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: fire_resistance
-  value: 0.10 + (%tier% - 1) * 0.10 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: blaze_powder
@@ -39,21 +37,17 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  infernal_rend:
-    name: Infernal Rend
-    description: Two attributed burn pulses over three seconds; no terrain fire.
-    type: ignite
-    trigger: melee_attack
-    manual: false
-    cooldown-seconds: 24
+  fire_lock:
+    name: Fire Lock
+    type: suppress_fire
+    trigger: attack_hit
+    cooldown-seconds: 15
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 1
-    amount-max: 1.5
-    duration-seconds: 3
-    particle: flame
-    sound: entity_blaze_shoot
+      min: 20
+      max: 20
+    duration-seconds: 5
+    amplifier: 0
+    description: Suppress fire resistance for five seconds.
 tier-up-effects: []
 tier-up-messages:
   1:

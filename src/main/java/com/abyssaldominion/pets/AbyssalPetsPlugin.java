@@ -10,18 +10,41 @@ import com.abyssaldominion.pets.papi.AbyssalPetsExpansion;
 import com.abyssaldominion.pets.pet.*;
 import com.abyssaldominion.pets.text.Text;
 import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-/** Paper 26.2 / Java 25. Recovered-source provenance is documented in RECOVERY.md. */
+/** Paper 26.1+ / Java 25. Recovered-source provenance is documented in RECOVERY.md. */
 public final class AbyssalPetsPlugin extends JavaPlugin {
+    private static final String LEGACY_DATA_DIRECTORY = "AbyssalDominionPets";
+    private static final String LEGACY_KEY_NAMESPACE = "abyssaldominionpets";
+
+    // Persisted item, entity and attribute keys must not change when the plugin name does.
+    public static NamespacedKey compatibilityKey(String key){
+        return Objects.requireNonNull(NamespacedKey.fromString(LEGACY_KEY_NAMESPACE+":"+key));
+    }
+
+    static void verifyLegacyDirectoryMoved(Path dataDirectory){
+        Path sibling=dataDirectory.resolveSibling(LEGACY_DATA_DIRECTORY);
+        if(!dataDirectory.equals(sibling)&&!Files.notExists(sibling,LinkOption.NOFOLLOW_LINKS)){
+            throw new IllegalStateException("A legacy Pets data path is still present. Stop the server, back up both folders, and complete the offline migration in the README before starting Pets.");
+        }
+    }
+
     private Settings settings;private Messages messages;private PetManager petManager;private PlayerDataStore store;
     private PetService service;private PetDisplayManager displays;private GuiManager gui;private AbyssalPetsExpansion expansion;
     private final List<BukkitTask> tasks=new ArrayList<>();
     @Override public void onEnable(){
         try{
+            if(getServer().getPluginManager().getPlugin(LEGACY_DATA_DIRECTORY)!=null){
+                throw new IllegalStateException("Remove the previous Pets plugin JAR before loading this release.");
+            }
+            verifyLegacyDirectoryMoved(getDataFolder().toPath());
             saveDefaultConfig();settings=new Settings(this);
             if(settings.integer("config-version",0)<4)throw new IllegalArgumentException("Old config schema: stop and use tools/migrate.py; runtime will not rewrite administrator data.");
             Text.configure(settings.textSmallCaps(),settings.textGradient(),settings.textGradientColors());
@@ -37,7 +60,7 @@ public final class AbyssalPetsPlugin extends JavaPlugin {
                 expansion=new AbyssalPetsExpansion(this);if(!expansion.register())throw new IllegalStateException("PlaceholderAPI expansion registration failed");
             }
             startTasks();for(Player p:getServer().getOnlinePlayers())service.handleJoin(p);
-            getLogger().info("AbyssalDominionPets "+getPluginMeta().getVersion()+" enabled with "+petManager.all().size()+" pets; transactional schema 2.");
+            getLogger().info("Pets "+getPluginMeta().getVersion()+" enabled with "+petManager.all().size()+" pets; transactional schema 2.");
         }catch(Exception e){getLogger().log(java.util.logging.Level.SEVERE,"Pets startup rejected; do not overwrite existing data. "+e.getMessage(),e);getServer().getPluginManager().disablePlugin(this);}
     }
     private void register(String name,CommandExecutor executor,TabCompleter completer){var command=Objects.requireNonNull(getCommand(name),"Missing descriptor command "+name);command.setExecutor(executor);command.setTabCompleter(completer);}
@@ -65,7 +88,7 @@ public final class AbyssalPetsPlugin extends JavaPlugin {
     @Override public void onDisable(){
         cancelTasks();if(expansion!=null&&expansion.isRegistered())expansion.unregister();
         if(gui!=null)gui.closeAll();if(service!=null)service.shutdown();if(displays!=null)displays.stop();if(store!=null)store.shutdown();
-        getLogger().info("AbyssalDominionPets disabled; persistent cooldowns retained.");
+        getLogger().info("Pets disabled; persistent cooldowns retained.");
     }
     public Settings settings(){return settings;}public Messages messages(){return messages;}public PetManager petManager(){return petManager;}
     public PetService service(){return service;}public PetDisplayManager displays(){return displays;}public PlayerDataStore store(){return store;}

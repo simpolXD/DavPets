@@ -83,7 +83,7 @@ class AdminCommandTest {
         var output = ArgumentCaptor.forClass(Component.class);
         verify(sender).sendMessage(output.capture());
         assertEquals(com.abyssaldominion.suite.RpgMessages.FONT, output.getValue().font());
-        assertTrue(PlainTextComponentSerializer.plainText().serialize(output.getValue()).startsWith("[Abyssal Dominion · Pets] "));
+        assertTrue(PlainTextComponentSerializer.plainText().serialize(output.getValue()).startsWith("[Pets] "));
     }
 
     @Test void explicitVersionDenialIsRespectedEvenForAdmin() {

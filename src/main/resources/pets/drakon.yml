@@ -1,8 +1,8 @@
 schema-version: 2
 name: Drakon
-description: Dragon / AoE Damage
+description: Armor-Destroyer
 lore:
-- Dragon / AoE Damage companion.
+- Remove two durability points from each worn armor piece.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#7C3AED'
@@ -20,9 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: damage_multiplier
-  value: 1.02 + (%tier% - 1) * 0.06 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: dragon_breath
@@ -39,24 +37,18 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  dragons_ruin:
-    name: Dragon's Ruin
-    description: One pulse, radius 3 blocks, up to five individually eligible victims.
-      No damaging cloud.
-    type: aoe
-    trigger: melee_attack
-    manual: false
-    cooldown-seconds: 30
+  disintegrate:
+    name: Disintegrate
+    type: disintegrate
+    trigger: attack_hit
+    cooldown-seconds: 2
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 2
-    amount-max: 4
+      min: 20
+      max: 20
     duration-seconds: 3
-    particle: dragon_breath
-    sound: entity_ender_dragon_flap
-    radius: 3.0
-    max-targets: 5
+    amplifier: 0
+    amount: 2
+    description: Remove two durability points from each worn armor piece.
 tier-up-effects: []
 tier-up-messages:
   1:

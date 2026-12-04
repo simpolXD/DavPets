@@ -1,8 +1,8 @@
 schema-version: 2
 name: Ragnarok
-description: Lightning / Thunder
+description: The Thunder
 lore:
-- Lightning / Thunder companion.
+- Call real lightning onto the struck enemy.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#2563EB'
@@ -20,9 +20,7 @@ xp-gain-methods:
 - id: mob_kill
   multiplier: 2
   conditions: []
-effects:
-- id: damage_multiplier
-  value: 1.02 + (%tier% - 1) * 0.06 / 59
+effects: []
 activate-conditions: []
 grant-permission: ''
 icon: lightning_rod
@@ -39,22 +37,18 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  storm_verdict:
-    name: Storm Verdict
-    description: Cosmetic lightning plus exactly one controlled attributed damage
-      action.
-    type: lightning
-    trigger: melee_attack
-    manual: false
-    cooldown-seconds: 26
+  thunder:
+    name: Thunder
+    type: thunder
+    trigger: attack_hit
+    cooldown-seconds: 5
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 1.5
-    amount-max: 3.5
+      min: 25
+      max: 25
     duration-seconds: 3
-    particle: electric_spark
-    sound: entity_lightning_bolt_thunder
+    amplifier: 0
+    amount: 1
+    description: Call real lightning onto the struck enemy.
 tier-up-effects: []
 tier-up-messages:
   1:

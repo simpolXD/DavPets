@@ -1,8 +1,8 @@
 schema-version: 2
 name: Shadowfang
-description: Assassin / Damage
+description: The Hunter
 lore:
-- Assassin / Damage companion.
+- Reveal the target with Glowing for five seconds.
 - XP advances Tiers; hiding displays does not pause progression.
 gradient:
 - '#6D28D9'
@@ -22,7 +22,7 @@ xp-gain-methods:
   conditions: []
 effects:
 - id: damage_multiplier
-  value: 1.03 + (%tier% - 1) * 0.07 / 59
+  value: '1.2'
 activate-conditions: []
 grant-permission: ''
 icon: iron_sword
@@ -39,22 +39,18 @@ spawn-egg:
   withdrawable: true
   withdraw-cost-tiers: 0
 skills:
-  umbral_strike:
-    name: Umbral Strike
-    description: Bounded bonus on a successful melee strike; normal armor and protections
-      apply.
-    type: damage
-    trigger: melee_attack
-    manual: false
-    cooldown-seconds: 22
+  mark:
+    name: Mark
+    type: potion
+    trigger: attack_hit
+    cooldown-seconds: 15
     chance:
-      min: 5.0
-      max: 15.0
-    amount: 1
-    amount-max: 3
-    duration-seconds: 3
-    particle: crit
-    sound: entity_player_attack_sweep
+      min: 100
+      max: 100
+    duration-seconds: 5
+    amplifier: 0
+    effect: glowing
+    description: Reveal the target with Glowing for five seconds.
 tier-up-effects: []
 tier-up-messages:
   1:

@@ -1,10 +1,10 @@
 # Trusted templates; placeholder values are literal components.
-prefix: '&bAbyssalPets &8» &r'
+prefix: '&bPets &8» &r'
 no-permission: '&cYou do not have permission to do this.'
 not-player: '&cThis command must be run by a player.'
 invalid-command: '&cUnknown subcommand. Use /abyssalpets help.'
 reloaded: '&fReloaded in %time%ms. Loaded %count% pets; cooldowns retained.'
-version: '&fAbyssalDominionPets %version% by %author%'
+version: '&fPets %version% by %author%'
 loading: '&7Pet profile unavailable, loading, or busy. Retry shortly; contact an administrator if this persists.'
 invalid-player: '&cPlayer %player% is not online.'
 invalid-pet: '&cUnknown pet: %pet%.'

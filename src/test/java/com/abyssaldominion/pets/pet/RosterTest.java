@@ -5,7 +5,7 @@ class RosterTest {
  private Pet pet(String id)throws Exception{var y=new YamlConfiguration();try(var in=getClass().getResourceAsStream("/pets/"+id+".yml")){assertNotNull(in);y.load(new InputStreamReader(in,StandardCharsets.UTF_8));}return Pet.load(id,y,Logger.getAnonymousLogger(),5,15,25);}
  @Test void exactlyTenCanonicalDefaultsLoadAndHaveRequestedStyles()throws Exception{
   var bold=Set.of("netherclaw","vorthak","drakon","ragnarok","valdris");var palettes=new HashSet<List<String>>();
-  for(String id:PetManager.BUNDLED){var p=pet(id);assertEquals(60,p.maxTier());assertEquals(bold.contains(id),p.bold(),id);assertTrue(palettes.add(p.gradient()),"Distinct gradients");assertFalse(p.skills().isEmpty());assertTrue(p.levelCurve().requiredXp(1)>0);assertEquals(0,p.levelCurve().requiredXp(p.maxTier()));}
+  for(String id:PetManager.BUNDLED){var p=pet(id);assertEquals(60,p.maxTier());assertEquals(bold.contains(id),p.bold(),id);assertTrue(palettes.add(p.gradient()),"Distinct gradients");assertEquals(id.equals("vorthak"),p.skills().isEmpty(),id);assertTrue(p.levelCurve().requiredXp(1)>0);assertEquals(0,p.levelCurve().requiredXp(p.maxTier()));}
   assertEquals(10,palettes.size());
  }
  @Test void legacyAliasesCoverEveryOriginalExactlyOnce()throws Exception{var y=new YamlConfiguration();try(var in=getClass().getResourceAsStream("/aliases.yml")){y.load(new InputStreamReader(Objects.requireNonNull(in),StandardCharsets.UTF_8));}var section=y.getConfigurationSection("aliases");assertNotNull(section);assertEquals(PetManager.LEGACY,section.getKeys(false));for(String id:section.getKeys(false))assertTrue(PetManager.BUNDLED.contains(section.getString(id)));}

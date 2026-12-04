@@ -1,5 +1,6 @@
 package com.abyssaldominion.pets.skill;
 
+import com.abyssaldominion.pets.AbyssalPetsPlugin;
 import com.abyssaldominion.pets.pet.*;
 import com.abyssaldominion.pets.protection.PetActionEvent;
 import java.util.*;
@@ -13,26 +14,28 @@ import org.bukkit.persistence.PersistentDataType;
 /** AI-disabled tagged spirits; the controller owns movement and every attributed attack. */
 public final class SummonController implements Listener {
     private static final class Spirit {
-        final Player owner;final Pet pet;final PetSkill skill;final Wolf body;final long expiry;final LivingEntity target;long nextAttack;
-        Spirit(Player owner,Pet pet,PetSkill skill,Wolf body,long expiry,LivingEntity target){this.owner=owner;this.pet=pet;this.skill=skill;this.body=body;this.expiry=expiry;this.target=target;}
+        final Player owner;final Pet pet;final PetSkill skill;final Mob body;final long expiry;final LivingEntity target;long nextAttack;
+        Spirit(Player owner,Pet pet,PetSkill skill,Mob body,long expiry,LivingEntity target){this.owner=owner;this.pet=pet;this.skill=skill;this.body=body;this.expiry=expiry;this.target=target;}
     }
     private final Map<UUID,Spirit> spirits=new LinkedHashMap<>();
     private final PetService service;private final SkillManager skills;
     private final NamespacedKey marker,ownerKey,expiryKey;
-    public SummonController(PetService service,SkillManager skills){this.service=service;this.skills=skills;marker=new NamespacedKey(service.plugin(),"owned_entity");ownerKey=new NamespacedKey(service.plugin(),"spirit_owner");expiryKey=new NamespacedKey(service.plugin(),"spirit_expiry");}
+    public SummonController(PetService service,SkillManager skills){this.service=service;this.skills=skills;marker=AbyssalPetsPlugin.compatibilityKey("owned_entity");ownerKey=AbyssalPetsPlugin.compatibilityKey("spirit_owner");expiryKey=AbyssalPetsPlugin.compatibilityKey("spirit_expiry");}
     public boolean tagged(Entity entity){return "spirit".equals(entity.getPersistentDataContainer().get(marker,PersistentDataType.STRING));}
     public boolean canStart(Player p,LivingEntity target){return spirits.size()<service.settings().integer("summons.server-limit",64)
             &&spirits.values().stream().filter(s->s.owner.getUniqueId().equals(p.getUniqueId())).count()<service.settings().integer("summons.owner-limit",2)
             &&skills.protection().allows(p,target,PetActionEvent.Action.SUMMON);}
     public boolean start(Player owner,Pet pet,PetSkill skill,LivingEntity target){
-        if(!canStart(owner,target))return false;int count=service.settings().integer("summons.owner-limit",2);long expiry=service.now()+skill.durationTicks()*50L;int made=0;
+        if(!canStart(owner,target))return false;int count=Math.min(skill.action()==SkillAction.GOLEMS?5:2,service.settings().integer("summons.owner-limit",5));long expiry=service.now()+skill.durationTicks()*50L;int made=0;
         for(int i=0;i<count&&spirits.size()<service.settings().integer("summons.server-limit",64);i++){
             if(spirits.values().stream().filter(s->s.owner.getUniqueId().equals(owner.getUniqueId())).count()>=count)break;
-            var at=owner.getLocation().add((i==0?-.6:.6),0,0);
+            var at=owner.getLocation().add(Math.cos(i*2*Math.PI/count)*1.6,0,Math.sin(i*2*Math.PI/count)*1.6);
             if(!at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4))continue;
-            Wolf wolf=at.getWorld().spawn(at,Wolf.class,w->{
+            Class<? extends Mob> species=skill.action()==SkillAction.GOLEMS?IronGolem.class:Wolf.class;
+            Mob wolf=at.getWorld().spawn(at,species,w->{
                 w.setAI(false);w.setInvulnerable(true);w.setCollidable(false);w.setPersistent(false);w.setCanPickupItems(false);
-                w.setTamed(false);w.setBreed(false);w.setRemoveWhenFarAway(true);w.setSilent(true);w.setGlowing(true);
+                if(w instanceof Wolf animal){animal.setTamed(false);animal.setBreed(false);}
+                if(w instanceof IronGolem golem){golem.setPlayerCreated(true);golem.setTarget(target);}w.setSilent(true);w.setGlowing(true);
                 w.customName(pet.nameComponent());w.setCustomNameVisible(true);
                 w.getPersistentDataContainer().set(marker,PersistentDataType.STRING,"spirit");
                 w.getPersistentDataContainer().set(ownerKey,PersistentDataType.STRING,owner.getUniqueId().toString());
@@ -44,7 +47,7 @@ public final class SummonController implements Listener {
     }
     public void tick(){
         for(var spirit:List.copyOf(spirits.values())){
-            Player owner=spirit.owner;LivingEntity target=spirit.target;Wolf wolf=spirit.body;
+            Player owner=spirit.owner;LivingEntity target=spirit.target;Mob wolf=spirit.body;
             if(service.now()>=spirit.expiry||!wolf.isValid()||!service.eligible(owner,spirit.pet)
                     ||!skills.protection().allows(owner,target,PetActionEvent.Action.DAMAGE)||!wolf.getWorld().equals(target.getWorld())){remove(wolf.getUniqueId());continue;}
             var at=wolf.getLocation();var delta=target.getLocation().toVector().subtract(at.toVector());

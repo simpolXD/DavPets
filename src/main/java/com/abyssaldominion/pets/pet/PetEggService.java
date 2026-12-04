@@ -23,8 +23,8 @@ public final class PetEggService {
     private final Set<UUID> delivering=new HashSet<>();
     public PetEggService(AbyssalPetsPlugin plugin){
         this.plugin=plugin;
-        idKey=new NamespacedKey(plugin,"pet_id");tierKey=new NamespacedKey(plugin,"pet_tier");legacyTierKey=new NamespacedKey(plugin,"pet_level");xpKey=new NamespacedKey(plugin,"pet_xp");
-        payloadKey=new NamespacedKey(plugin,"egg_payload");signatureKey=new NamespacedKey(plugin,"egg_signature");schemaKey=new NamespacedKey(plugin,"egg_schema");
+        idKey=AbyssalPetsPlugin.compatibilityKey("pet_id");tierKey=AbyssalPetsPlugin.compatibilityKey("pet_tier");legacyTierKey=AbyssalPetsPlugin.compatibilityKey("pet_level");xpKey=AbyssalPetsPlugin.compatibilityKey("pet_xp");
+        payloadKey=AbyssalPetsPlugin.compatibilityKey("egg_payload");signatureKey=AbyssalPetsPlugin.compatibilityKey("egg_signature");schemaKey=AbyssalPetsPlugin.compatibilityKey("egg_schema");
         try{boolean hasEggs=plugin.store().submit(db->db.eggCount()>0).join();signer=EggSigner.loadOrCreate(plugin.getDataFolder().toPath().resolve("egg-signing.key"),hasEggs);}
         catch(Exception e){throw new IllegalStateException("Cannot initialize egg signing. Restore matching key/ledger backup.",e);}
     }
