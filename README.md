@@ -1,5 +1,7 @@
 # DavPets
 
+<img src="assets/dav-pets-icon.webp" width="96" height="96" alt="DavPets icon">
+
 Ten configurable Minecraft pets for Paper, with tier progression, passive buffs, skills, summons, physical pet eggs, and SQLite persistence.
 
 [Download](https://github.com/simpolXD/Pets/releases/latest) · [Changelog](CHANGELOG.md) · [Configuration guide](docs/CONFIGURATION.md)
