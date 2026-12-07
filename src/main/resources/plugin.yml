@@ -1,19 +1,19 @@
-name: Pets
+name: AbyssalDominionPets
 version: ${project.version}
 main: com.abyssaldominion.pets.AbyssalPetsPlugin
 api-version: '26.1'
-softdepend: [PlaceholderAPI]
-description: Config-driven Tier progression and multiple active pets for Paper 26.1+.
+softdepend: [PlaceholderAPI, WorldEdit, WorldGuard, Oraxen]
+description: Config-driven Tier progression, physical pet eggs, and multiple active pets for Paper 26.1+.
 authors: [simp0ol]
 commands:
   pets:
-    description: Open the pet menu.
-    usage: /pets [player]
+    description: Open the Pets menu, convert owned pets to eggs, or claim pending eggs.
+    usage: /pets [player|claim|eggs|tiering|help]
     aliases: [petmenu]
 
   abyssalpets:
-    description: Pets administration command.
-    usage: /abyssalpets <reload|give|take|xp|egg|activate|deactivate|list|slots|validate|version>
+    description: AbyssalDominionPets administration command.
+    usage: /abyssalpets <reload|give|take|xp|egg|grantegg|activate|deactivate|list|slots|validate|tiering|version>
     aliases: [apets, adpets, abyssaldominionpets]
 permissions:
   abyssalpets.tiering.earn:
@@ -29,7 +29,16 @@ permissions:
     description: Additional permission required for Zephyros temporary flight.
     default: false
   abyssalpets.use:
-    description: Allows opening the pet menu.
+    description: Allows opening the Pets menu and using owned pets.
+    default: true
+  abyssalpets.egg.withdraw:
+    description: Allows converting an owned pet into a tradeable physical pet egg.
+    default: true
+  abyssalpets.egg.redeem:
+    description: Allows redeeming a physical pet egg.
+    default: true
+  abyssalpets.egg.claim:
+    description: Allows claiming pending pet eggs from the recovery inbox.
     default: true
   abyssalpets.admin:
     description: Allows every administration subcommand.
@@ -70,7 +79,20 @@ permissions:
     description: Grants pet experience.
     default: op
   abyssalpets.admin.egg:
-    description: Grants a pet egg.
+    description: Grants, inspects, delivers, recovers, audits, and revokes pet eggs.
+    default: op
+    children:
+      abyssalpets.admin.egg.recover: true
+      abyssalpets.admin.egg.revoke: true
+      abyssalpets.admin.egg.audit: true
+  abyssalpets.admin.egg.recover:
+    description: Allows running egg recovery and pending delivery reconciliation.
+    default: op
+  abyssalpets.admin.egg.revoke:
+    description: Allows revoking unredeemed physical pet eggs.
+    default: op
+  abyssalpets.admin.egg.audit:
+    description: Allows inspecting pet egg ledger state and audit trails.
     default: op
   abyssalpets.admin.activate:
     description: Activates a player's pet.

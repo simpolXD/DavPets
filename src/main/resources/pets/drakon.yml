@@ -2,8 +2,7 @@ schema-version: 2
 name: Drakon
 description: Armor-Destroyer
 lore:
-- Remove two durability points from each worn armor piece.
-- XP advances Tiers; hiding displays does not pause progression.
+- An abyssal drake whose strikes erode enemy armor plating.
 gradient:
 - '#7C3AED'
 - '#D946EF'
@@ -11,14 +10,20 @@ gradient:
 style:
   bold: true
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
 - id: melee_attack
+  multiplier: 0.35
+  conditions: []
+- id: arrow_attack
   multiplier: 0.3
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
+  conditions: []
+- id: player_kill
+  multiplier: 8.0
   conditions: []
 effects: []
 activate-conditions: []
@@ -41,14 +46,16 @@ skills:
     name: Disintegrate
     type: disintegrate
     trigger: attack_hit
-    cooldown-seconds: 2
+    cooldown-seconds: 5
+    cooldown-min-seconds: 3
     chance:
-      min: 20
-      max: 20
+      min: 10
+      max: 25
     duration-seconds: 3
     amplifier: 0
-    amount: 2
-    description: Remove two durability points from each worn armor piece.
+    amount: 1
+    amount-max: 2
+    description: Erode durability from each worn armor piece on hit.
 tier-up-effects: []
 tier-up-messages:
   1:

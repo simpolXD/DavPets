@@ -2,8 +2,7 @@ schema-version: 2
 name: Nocturn
 description: The Debuff
 lore:
-- Blind, weaken and slow the aggressor for four seconds.
-- XP advances Tiers; hiding displays does not pause progression.
+- A shadow wraith that punishes aggressors with disorienting hexes.
 gradient:
 - '#4338CA'
 - '#818CF8'
@@ -11,14 +10,20 @@ gradient:
 style:
   bold: false
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
+- id: take_damage
+  multiplier: 0.4
+  conditions: []
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.25
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.0
+  conditions: []
+- id: player_kill
+  multiplier: 6.0
   conditions: []
 effects: []
 activate-conditions: []
@@ -41,13 +46,16 @@ skills:
     name: Cripple
     type: cripple
     trigger: take_damage
-    cooldown-seconds: 5
+    cooldown-seconds: 9
+    cooldown-min-seconds: 6
     chance:
-      min: 20
-      max: 20
-    duration-seconds: 4
+      min: 10
+      max: 25
+    duration-seconds: 2
+    duration-max-seconds: 3.5
     amplifier: 0
-    description: Blind, weaken and slow the aggressor for four seconds.
+    cripple-effects: [slowness, weakness, blindness]
+    description: Blind, weaken, and slow the aggressor.
 tier-up-effects: []
 tier-up-messages:
   1:

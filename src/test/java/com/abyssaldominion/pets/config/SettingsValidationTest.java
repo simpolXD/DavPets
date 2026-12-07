@@ -28,6 +28,9 @@ class SettingsValidationTest {
         invalid.put("flight.combat-seconds", 0);
         invalid.put("effects.enabled", "yes");
         invalid.put("flight.deny-in-combat", "true");
+        invalid.put("anti-farming.ignore-spawner-mobs", "yes");
+        invalid.put("anti-farming.ignore-placed-blocks", 123);
+        invalid.put("eggs.block-withdrawal-in-combat", "no");
         for(var entry:invalid.entrySet()) {
             var y=new YamlConfiguration();
             try(var stream=getClass().getResourceAsStream("/config.yml")) {

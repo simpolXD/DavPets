@@ -179,6 +179,15 @@ public final class Settings {
                 throw new IllegalArgumentException("flight.combat-seconds must be a positive integer");
             }
         }
+        if (y.isSet("anti-farming.ignore-spawner-mobs") && !(y.get("anti-farming.ignore-spawner-mobs") instanceof Boolean)) {
+            throw new IllegalArgumentException("anti-farming.ignore-spawner-mobs must be boolean");
+        }
+        if (y.isSet("anti-farming.ignore-placed-blocks") && !(y.get("anti-farming.ignore-placed-blocks") instanceof Boolean)) {
+            throw new IllegalArgumentException("anti-farming.ignore-placed-blocks must be boolean");
+        }
+        if (y.isSet("eggs.block-withdrawal-in-combat") && !(y.get("eggs.block-withdrawal-in-combat") instanceof Boolean)) {
+            throw new IllegalArgumentException("eggs.block-withdrawal-in-combat must be boolean");
+        }
         var zones = y.getMapList("protection.safe-zones");
         for (int i = 0; i < zones.size(); i++) {
             Map<?, ?> z = zones.get(i);
@@ -354,7 +363,43 @@ public final class Settings {
     }
 
     public boolean autoActivateOnUnlock() {
-        return bool("pet-egg.auto-activate-on-unlock", false);
+        return bool("pet-egg.auto-activate-on-unlock", true);
+    }
+
+    public boolean blockWithdrawalInCombat() {
+        return bool("eggs.block-withdrawal-in-combat", true);
+    }
+
+    public boolean ignoreSpawnerMobs() {
+        return bool("anti-farming.ignore-spawner-mobs", true);
+    }
+
+    public boolean ignorePlacedBlocks() {
+        return bool("anti-farming.ignore-placed-blocks", true);
+    }
+
+    public int summonsOwnerLimit() {
+        return integer("summons.owner-limit", 5);
+    }
+
+    public int summonsServerLimit() {
+        return integer("summons.server-limit", 64);
+    }
+
+    public double passiveDamageCap() {
+        return number("balance.passive-damage-cap", .30);
+    }
+
+    public double reductionCap() {
+        return number("balance.reduction-cap", .35);
+    }
+
+    public double dodgeCap() {
+        return number("balance.dodge-cap", .15);
+    }
+
+    public double movementCap() {
+        return number("balance.movement-cap", .25);
     }
 
     public boolean levelUpMessageEnabled() {

@@ -14,27 +14,21 @@ public final class EffectEngine {
     private final AbyssalPetsPlugin plugin;private final PetService service;private final Settings settings;
     private final Map<EffectType,NamespacedKey> keys=new EnumMap<>(EffectType.class);
     private final Map<UUID,Long> nextHeal=new HashMap<>();
-    public EffectEngine(AbyssalPetsPlugin plugin,PetService service,Settings settings){this.plugin=plugin;this.service=service;this.settings=settings;for(var type:EffectType.values())keys.put(type,AbyssalPetsPlugin.compatibilityKey("pet_"+type.key()));}
+    public EffectEngine(AbyssalPetsPlugin plugin,PetService service,Settings settings){this.plugin=plugin;this.service=service;this.settings=settings;for(var type:EffectType.values())keys.put(type,new NamespacedKey(plugin,"pet_"+type.key()));}
     private EnumMap<EffectType,Double> compute(Player player){
         var totals=new EnumMap<EffectType,Double>(EffectType.class);
         for(Pet pet:service.activePets(player)){
-            var data=service.petData(player,pet);if(data==null)continue;var vars=pet.effectVariables(data.tier());
-            for(PetEffect effect:pet.effects()){
-                double value=effect.value().eval(vars);if(!Double.isFinite(value))continue;
-                totals.merge(effect.type(),value,(a,b)->switch(effect.type().stacking()){case ADD->a+b;case MAX->Math.max(a,b);case MULTIPLY->a*b;});
+            var data=service.petData(player,pet);if(data==null)continue;
+            PetTierStats stats=pet.resolveAt(data.tier(),settings);
+            for(var entry:stats.passives().entrySet()){
+                EffectType type=entry.getKey();double value=entry.getValue();if(!Double.isFinite(value))continue;
+                totals.merge(type,value,(a,b)->switch(type.stacking()){case ADD->a+b;case MAX->Math.max(a,b);case MULTIPLY->a*b;});
             }
         }
         totals.replaceAll((type,value)->cap(type,value));return totals;
     }
     private double cap(EffectType type,double value){
-        double max=switch(type){
-            case DAMAGE_MULTIPLIER,ARROW_DAMAGE_MULTIPLIER->1+settings.number("balance.passive-damage-cap",.30);
-            case DAMAGE_REDUCTION,FIRE_RESISTANCE,FALL_DAMAGE_REDUCTION->settings.number("balance.reduction-cap",.35);
-            case DODGE_CHANCE->settings.number("balance.dodge-cap",.15);
-            case MOVEMENT_SPEED->settings.number("balance.movement-cap",.25);
-            case MAX_HEALTH->20;case ARMOR->4;case KNOCKBACK_RESISTANCE->.20;case ATTACK_SPEED,MINING_SPEED->.15;case SAFE_FALL->3;case PET_XP_MULTIPLIER->2;
-            default->1;
-        };return Math.clamp(value,type.defaultValue(),max);
+        return PetTierStats.cap(type,value,settings);
     }
     public double value(Player player,EffectType type){return compute(player).getOrDefault(type,type.defaultValue());}
     public void invalidate(Player p){}public void invalidateAll(){} // Eligibility is deliberately not cached across operations.
@@ -73,7 +67,7 @@ public final class EffectEngine {
     /** Remove only the old plugin's named persistent bonuses, never lifesteal's base maximum. */
     public void recoverLegacyAttributes(Player p){
         for(String id:List.of("max_health","attack_damage")){
-            var attr=Registry.ATTRIBUTE.get(NamespacedKey.minecraft(id));if(attr==null)continue;var instance=p.getAttribute(attr);var key=AbyssalPetsPlugin.compatibilityKey("pet_"+id);
+            var attr=Registry.ATTRIBUTE.get(NamespacedKey.minecraft(id));if(attr==null)continue;var instance=p.getAttribute(attr);var key=new NamespacedKey(plugin,"pet_"+id);
             if(instance!=null&&instance.getModifier(key)!=null){instance.removeModifier(key);if(id.equals("max_health")&&p.getHealth()>instance.getValue())p.setHealth(Math.max(.01,instance.getValue()));}
         }
     }

@@ -40,7 +40,7 @@ class MessagesTest {
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);
         verify(sender).sendMessage(output.capture());
         Component value=output.getValue();
-        assertEquals("[Pets] Your tome awaits <red>Guest</red> /pets",
+        assertEquals("[Abyssal Dominion · Pets] Your tome awaits <red>Guest</red> /pets",
                 PlainTextComponentSerializer.plainText().serialize(value));
         assertEquals(Key.key("minecraft:default"),value.font());
         assertEquals(TextDecoration.State.FALSE,value.decoration(TextDecoration.ITALIC));
@@ -49,7 +49,17 @@ class MessagesTest {
         Messages messages=messages(); CommandSender sender=mock(CommandSender.class);
         messages.send(sender,"missing-key");
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);verify(sender).sendMessage(output.capture());
-        assertEquals("[Pets] Missing message key: missing-key",
+        assertEquals("[Abyssal Dominion · Pets] Missing message key: missing-key",
                 PlainTextComponentSerializer.plainText().serialize(output.getValue()));
+    }
+    @Test void shippedDefaultsExposeLocalizedLoreAndGuiKeys() throws Exception {
+        Files.writeString(dir.resolve("messages.yml"), "prefix: '&bPets &8» &r'\n", java.nio.charset.StandardCharsets.UTF_8);
+        AbyssalPetsPlugin plugin = mock(AbyssalPetsPlugin.class);
+        when(plugin.getDataFolder()).thenReturn(dir.toFile());
+        when(plugin.getResource("messages.yml")).thenAnswer(inv -> getClass().getResourceAsStream("/messages.yml"));
+        Messages m = new Messages(plugin);
+        assertEquals("How to level up:", m.getString("lore.how-to-level-header", ""));
+        assertEquals("Convert Pet to Egg", m.getString("gui.eggs-menu", ""));
+        assertEquals("Ready", m.getString("gui.cooldown-ready", ""));
     }
 }

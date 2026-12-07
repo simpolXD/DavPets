@@ -2,8 +2,7 @@ schema-version: 2
 name: Fenrir
 description: The Summoner
 lore:
-- Call five iron golems against the aggressor for 30 seconds.
-- XP advances Tiers; hiding displays does not pause progression.
+- A pack-caller that rallies iron golems to defend you against aggressors.
 gradient:
 - '#166534'
 - '#4ADE80'
@@ -11,14 +10,20 @@ gradient:
 style:
   bold: false
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
+- id: take_damage
+  multiplier: 0.4
+  conditions: []
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.25
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
+  conditions: []
+- id: player_kill
+  multiplier: 6.0
   conditions: []
 effects: []
 activate-conditions: []
@@ -41,14 +46,19 @@ skills:
     name: Iron Guard
     type: golems
     trigger: take_damage
-    cooldown-seconds: 120
+    cooldown-seconds: 150
+    cooldown-min-seconds: 90
     chance:
-      min: 25
-      max: 25
-    duration-seconds: 30
+      min: 15
+      max: 30
+    summon-count: 2
+    summon-count-max: 5
+    duration-seconds: 15
+    duration-max-seconds: 30
     amplifier: 0
-    amount: 2
-    description: Call five iron golems against the aggressor for 30 seconds.
+    amount: 1.5
+    amount-max: 3.0
+    description: Call iron golems to defend you against the aggressor.
 tier-up-effects: []
 tier-up-messages:
   1:

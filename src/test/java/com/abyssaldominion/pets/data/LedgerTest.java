@@ -63,7 +63,7 @@ class LedgerTest {
         }
         try (var db = new Ledger(dir.resolve("pets.db"))) {
             db.recover();
-            assertEquals("PENDING_DELIVERY", db.egg(serial).state());
+            assertEquals("PENDING_CLAIM", db.egg(serial).state());
             assertEquals(1, db.pending(owner).size());
             assertNull(db.loadProfile(owner));
         }

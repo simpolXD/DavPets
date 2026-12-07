@@ -15,7 +15,12 @@ public enum EffectType {
  public Attribute attribute(){String id=switch(this){case MAX_HEALTH->"max_health";case ARMOR->"armor";case ATTACK_SPEED->"attack_speed";case MOVEMENT_SPEED->"movement_speed";case KNOCKBACK_RESISTANCE->"knockback_resistance";case LUCK->"luck";case BLOCK_REACH->"block_interaction_range";case MINING_SPEED->"block_break_speed";case SAFE_FALL->"safe_fall_distance";default->null;};return id==null?null:Registry.ATTRIBUTE.get(NamespacedKey.minecraft(id));}
  public AttributeModifier.Operation operation(){return this==ATTACK_SPEED||this==MOVEMENT_SPEED||this==MINING_SPEED?AttributeModifier.Operation.ADD_SCALAR:AttributeModifier.Operation.ADD_NUMBER;}
  public PotionEffectType potion(){return category()==Category.POTION?Registry.MOB_EFFECT.get(NamespacedKey.minecraft(key())):null;}
- public String format(double n){return stacking()==Stacking.MULTIPLY?"+"+formatNumber((n-1)*100)+"%":formatNumber(n);}
+ public String format(double n){
+  if(this==MAX_HEALTH)return "+"+formatNumber(n/2.0)+" hearts";
+  if(this==MOVEMENT_SPEED||this==ATTACK_SPEED||this==MINING_SPEED)return "+"+formatNumber(n*100.0)+"%";
+  if(this==DAMAGE_REDUCTION||this==FALL_DAMAGE_REDUCTION||this==FIRE_RESISTANCE||this==DODGE_CHANCE||this==KNOCKBACK_RESISTANCE)return formatNumber(n*100.0)+"%";
+  return stacking()==Stacking.MULTIPLY?"+"+formatNumber((n-1.0)*100.0)+"%":formatNumber(n);
+ }
  public static String formatNumber(double n){if(!Double.isFinite(n))throw new IllegalArgumentException("Nonfinite display number");return java.math.BigDecimal.valueOf(n).setScale(2,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}
  public static EffectType byKey(String key){if(key==null)return null;try{return valueOf(key.toUpperCase(Locale.ROOT));}catch(IllegalArgumentException e){return null;}}
 }

@@ -2,8 +2,7 @@ schema-version: 2
 name: Zephyros
 description: The Vampire
 lore:
-- Drain up to four HP on an accepted hit.
-- XP advances Tiers; hiding displays does not pause progression.
+- A swift night predator that feeds on accepted combat hits.
 gradient:
 - '#0EA5E9'
 - '#BAE6FD'
@@ -11,18 +10,24 @@ gradient:
 style:
   bold: false
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
 - id: melee_attack
+  multiplier: 0.35
+  conditions: []
+- id: arrow_attack
   multiplier: 0.3
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
+  conditions: []
+- id: player_kill
+  multiplier: 8.0
   conditions: []
 effects:
 - id: movement_speed
-  value: '0.1'
+  value: '0.03 + (%tier% - 1) * 0.07 / 59'
 activate-conditions: []
 grant-permission: ''
 icon: feather
@@ -43,14 +48,16 @@ skills:
     name: Siphon
     type: siphon
     trigger: attack_hit
-    cooldown-seconds: 3
+    cooldown-seconds: 5
+    cooldown-min-seconds: 3
     chance:
-      min: 25
-      max: 25
+      min: 15
+      max: 28
     duration-seconds: 3
     amplifier: 0
-    amount: 4
-    description: Drain up to four HP on an accepted hit.
+    amount: 1.5
+    amount-max: 3.5
+    description: Drain health from accepted combat hits.
 tier-up-effects: []
 tier-up-messages:
   1:

@@ -1,6 +1,5 @@
 package com.abyssaldominion.pets.skill;
 
-import com.abyssaldominion.pets.AbyssalPetsPlugin;
 import com.abyssaldominion.pets.pet.*;
 import com.abyssaldominion.pets.protection.*;
 import java.util.*;
@@ -14,7 +13,7 @@ public final class FlightController {
     private final PetService service;private final SkillManager skills;
     private final Map<UUID,Lease> leases=new HashMap<>();private final Map<UUID,Long> fallGrace=new HashMap<>();
     private final NamespacedKey marker;
-    public FlightController(PetService service,SkillManager skills){this.service=service;this.skills=skills;marker=AbyssalPetsPlugin.compatibilityKey("flight_lease");}
+    public FlightController(PetService service,SkillManager skills){this.service=service;this.skills=skills;marker=new NamespacedKey(service.plugin(),"flight_lease");}
     public boolean canStart(Player p){
         return p.hasPermission("abyssalpets.flight")&&!p.getAllowFlight()&&!leases.containsKey(p.getUniqueId())
                 &&(!service.settings().bool("flight.deny-in-combat",true)||!skills.inCombat(p))

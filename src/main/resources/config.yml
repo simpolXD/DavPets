@@ -43,7 +43,9 @@ skills:
   announce: true
 pet-egg:
   redeem-conflict: keep-higher
-  auto-activate-on-unlock: false
+  auto-activate-on-unlock: true
+eggs:
+  block-withdrawal-in-combat: true
 tier-up:
   message:
     enabled: true

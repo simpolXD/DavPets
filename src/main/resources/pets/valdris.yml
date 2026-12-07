@@ -2,8 +2,7 @@ schema-version: 2
 name: Valdris
 description: The Healer
 lore:
-- Gain four seconds of Regeneration I.
-- XP advances Tiers; hiding displays does not pause progression.
+- A radiant guardian that mends wounds when you take damage.
 gradient:
 - '#D97706'
 - '#FDE68A'
@@ -11,14 +10,17 @@ gradient:
 style:
   bold: true
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
+- id: take_damage
+  multiplier: 0.4
+  conditions: []
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.25
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.0
   conditions: []
 effects: []
 activate-conditions: []
@@ -41,15 +43,17 @@ skills:
     name: Mend
     type: potion
     trigger: take_damage
-    cooldown-seconds: 6
+    cooldown-seconds: 10
+    cooldown-min-seconds: 7
     chance:
-      min: 25
-      max: 25
-    duration-seconds: 4
+      min: 12
+      max: 30
+    duration-seconds: 2.5
+    duration-max-seconds: 4.5
     amplifier: 0
     effect: regeneration
     target: self
-    description: Gain four seconds of Regeneration I.
+    description: Grant brief Regeneration when taking damage.
 tier-up-effects: []
 tier-up-messages:
   1:

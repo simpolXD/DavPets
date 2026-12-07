@@ -2,8 +2,7 @@ schema-version: 2
 name: Azrath
 description: The Resurrector
 lore:
-- Survive fatal damage with a virtual totem.
-- XP advances Tiers; hiding displays does not pause progression.
+- An undying covenant that shields you from fatal blows.
 gradient:
 - '#06B6D4'
 - '#5EEAD4'
@@ -11,14 +10,17 @@ gradient:
 style:
   bold: false
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
+- id: take_damage
+  multiplier: 0.45
+  conditions: []
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.25
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
   conditions: []
 effects: []
 activate-conditions: []
@@ -42,12 +44,15 @@ skills:
     type: resurrect
     trigger: resurrect
     cooldown-seconds: 300
+    cooldown-min-seconds: 300
     chance:
       min: 100
       max: 100
-    duration-seconds: 3
+    duration-seconds: 20
+    duration-max-seconds: 40
     amplifier: 0
-    amount: 1
+    amount: 2
+    amount-max: 10
     particle: totem_of_undying
     sound: item_totem_use
     description: Survive fatal damage with a virtual totem.

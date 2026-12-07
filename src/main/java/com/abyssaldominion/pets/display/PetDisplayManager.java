@@ -75,7 +75,7 @@ public final class PetDisplayManager {
         this.plugin = plugin;
         this.service = service;
         this.settings = settings;
-        this.tagKey = AbyssalPetsPlugin.compatibilityKey("pet_display");
+        this.tagKey = new NamespacedKey((Plugin)plugin, "pet_display");
     }
 
     public void start() {

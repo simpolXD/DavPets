@@ -2,8 +2,7 @@ schema-version: 2
 name: Shadowfang
 description: The Hunter
 lore:
-- Reveal the target with Glowing for five seconds.
-- XP advances Tiers; hiding displays does not pause progression.
+- A relentless stalker that empowers strikes and exposes marked prey.
 gradient:
 - '#6D28D9'
 - '#C4B5FD'
@@ -11,18 +10,24 @@ gradient:
 style:
   bold: false
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.35
+  conditions: []
+- id: arrow_attack
+  multiplier: 0.35
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
+  conditions: []
+- id: player_kill
+  multiplier: 8.0
   conditions: []
 effects:
 - id: damage_multiplier
-  value: '1.2'
+  value: '1.05 + (%tier% - 1) * 0.15 / 59'
 activate-conditions: []
 grant-permission: ''
 icon: iron_sword
@@ -43,14 +48,16 @@ skills:
     name: Mark
     type: potion
     trigger: attack_hit
-    cooldown-seconds: 15
+    cooldown-seconds: 18
+    cooldown-min-seconds: 12
     chance:
       min: 100
       max: 100
-    duration-seconds: 5
+    duration-seconds: 3
+    duration-max-seconds: 6
     amplifier: 0
     effect: glowing
-    description: Reveal the target with Glowing for five seconds.
+    description: Reveal the struck target with Glowing.
 tier-up-effects: []
 tier-up-messages:
   1:

@@ -2,8 +2,7 @@ schema-version: 2
 name: Ragnarok
 description: The Thunder
 lore:
-- Call real lightning onto the struck enemy.
-- XP advances Tiers; hiding displays does not pause progression.
+- A storm-forged spirit that calls down crackling lightning on struck foes.
 gradient:
 - '#2563EB'
 - '#38BDF8'
@@ -11,14 +10,20 @@ gradient:
 style:
   bold: true
 max-tier: 60
-tier-xp-formula: 50 * %tier% ^ 1.6
+tier-xp-formula: 40 * %tier% ^ 1.35
 tier-placeholders: []
 xp-gain-methods:
 - id: melee_attack
-  multiplier: 0.3
+  multiplier: 0.35
+  conditions: []
+- id: arrow_attack
+  multiplier: 0.35
   conditions: []
 - id: mob_kill
-  multiplier: 2
+  multiplier: 2.5
+  conditions: []
+- id: player_kill
+  multiplier: 8.0
   conditions: []
 effects: []
 activate-conditions: []
@@ -41,14 +46,16 @@ skills:
     name: Thunder
     type: thunder
     trigger: attack_hit
-    cooldown-seconds: 5
+    cooldown-seconds: 8
+    cooldown-min-seconds: 5
     chance:
-      min: 25
-      max: 25
+      min: 12
+      max: 28
     duration-seconds: 3
     amplifier: 0
-    amount: 1
-    description: Call real lightning onto the struck enemy.
+    amount: 2.0
+    amount-max: 4.0
+    description: Call down lightning onto the struck enemy.
 tier-up-effects: []
 tier-up-messages:
   1:
