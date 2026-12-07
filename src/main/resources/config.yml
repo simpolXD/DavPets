@@ -91,13 +91,13 @@ anti-farming:
   ignore-placed-blocks: true
 gui:
   rows: 6
-  title: Pets
+  title: DavPets
   pet-icon:
     name: '%pet% · Tier %tier%'
     max-tier-lore:
     - Max Tier
 tier-gui:
   rows: 6
-  title: Tier Progression
+  title: DavPets · Tier Progression
   tier-as-amount: false
 debug: false

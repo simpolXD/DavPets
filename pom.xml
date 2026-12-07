@@ -6,7 +6,7 @@
 
     <groupId>com.abyssaldominion</groupId>
     <artifactId>abyssaldominionpets</artifactId>
-    <version>2.2.1</version>
+    <version>2.2.3</version>
     <packaging>jar</packaging>
 
     <name>AbyssalDominionPets</name>
@@ -67,7 +67,7 @@
     </dependencies>
 
     <build>
-        <finalName>AbyssalDominionPets-${project.version}</finalName>
+        <finalName>DavPets-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>

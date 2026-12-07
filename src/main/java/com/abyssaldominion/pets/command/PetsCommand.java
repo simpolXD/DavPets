@@ -1,6 +1,8 @@
 package com.abyssaldominion.pets.command;
 
+import com.abyssaldominion.pets.AbyssalPetsPlugin;
 import com.abyssaldominion.pets.config.Messages;
+import com.abyssaldominion.suite.RpgMessages;
 import com.abyssaldominion.pets.gui.GuiManager;
 import com.abyssaldominion.pets.pet.PetService;
 import java.util.*;
@@ -9,11 +11,13 @@ import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 
 public final class PetsCommand implements CommandExecutor, TabCompleter {
+    private final AbyssalPetsPlugin plugin;
     private final GuiManager gui;
     private final Messages messages;
     private final PetService service;
 
-    public PetsCommand(GuiManager gui, Messages messages) {
+    public PetsCommand(AbyssalPetsPlugin plugin, GuiManager gui, Messages messages) {
+        this.plugin = plugin;
         this.gui = gui;
         this.messages = messages;
         this.service = gui.service();
@@ -21,6 +25,11 @@ public final class PetsCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length == 1 && args[0].equalsIgnoreCase("version")) {
+            if (!sender.hasPermission("abyssalpets.version")) messages.send(sender, "no-permission");
+            else RpgMessages.brandedVersion(sender, plugin, "DavPets");
+            return true;
+        }
         if (!(sender instanceof Player p)) {
             messages.send(sender, "not-player");
             return true;
@@ -102,10 +111,14 @@ public final class PetsCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission("abyssalpets.use")) return List.of();
+        if (!sender.hasPermission("abyssalpets.use")) {
+            return args.length == 1 && sender.hasPermission("abyssalpets.version")
+                    && "version".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("version") : List.of();
+        }
         var result = new ArrayList<String>();
         if (args.length == 1) {
             result.addAll(List.of("eggs", "claim", "tiering", "skill", "hide", "show", "help"));
+            if (sender.hasPermission("abyssalpets.version")) result.add("version");
             if (sender.hasPermission("abyssalpets.viewothers")) {
                 for (Player p : Bukkit.getOnlinePlayers()) result.add(p.getName());
             }

@@ -136,7 +136,7 @@ class TierScalingAndLoreTest {
 
             // Every configured XP trigger appears in "How to level up"
             assertTrue(ownerLore.stream().anyMatch(l -> l.contains("How to level up")));
-            assertTrue(ownerLore.stream().anyMatch(l -> l.contains("Keep active in /pets")));
+            assertTrue(ownerLore.stream().anyMatch(l -> l.contains("Keep active in /davpets")));
             for (XpMethod method : pet.xpMethods()) {
                 String expectedMultiplier = "+" + EffectType.formatNumber(method.multiplier()) + " XP per ";
                 assertTrue(ownerLore.stream().anyMatch(l -> l.contains(expectedMultiplier)),

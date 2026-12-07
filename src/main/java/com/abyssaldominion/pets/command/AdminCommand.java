@@ -75,7 +75,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         }
         try {
             switch (sub) {
-                case "version" -> RpgMessages.version(sender, plugin, "Pets");
+                case "version" -> RpgMessages.brandedVersion(sender, plugin, "DavPets");
                 case "help" -> messages.sendRawLines(sender, messages.lines("admin-help"), Map.of());
                 case "reload" -> {
                     long started = System.nanoTime();
@@ -86,7 +86,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 }
                 case "list" -> {
                     for (Pet pet : plugin.petManager().all()) {
-                        sender.sendMessage(RpgMessages.message("Pets", pet.id() + " — ")
+                        sender.sendMessage(RpgMessages.brandedMessage("DavPets", pet.id() + " — ")
                                 .append(pet.nameComponent())
                                 .append(Component.text(" · Max Tier " + pet.maxTier()))
                                 .font(RpgMessages.FONT));
@@ -204,7 +204,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 service.store().inspectEgg(serial).whenComplete((row, err) -> service.runMain(() -> {
                     if (err != null) { messages.send(sender, "operation-failed"); return; }
                     if (row == null) { messages.send(sender, "egg-not-found", Map.of("serial", serial)); return; }
-                    sender.sendMessage(RpgMessages.message("Pets",
+                    sender.sendMessage(RpgMessages.brandedMessage("DavPets",
                             "Egg " + row.serial() + " [" + row.state() + "] pet=" + row.petId()
                                     + " T" + row.tier() + " xp=" + EffectType.formatNumber(row.xp())
                                     + " source=" + row.source()
@@ -234,12 +234,12 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                         return;
                     }
                     if (rows.isEmpty()) {
-                        sender.sendMessage(RpgMessages.message("Pets", "No matching eggs found"
+                        sender.sendMessage(RpgMessages.brandedMessage("DavPets", "No matching eggs found"
                                 + (stateLabel != null ? " in state " + stateLabel : "") + "."));
                         return;
                     }
                     for (Ledger.EggRow row : rows) {
-                        sender.sendMessage(RpgMessages.message("Pets",
+                        sender.sendMessage(RpgMessages.brandedMessage("DavPets",
                                 row.serial() + " · " + row.state() + " · " + row.petId()
                                         + " T" + row.tier() + " · src=" + row.source()));
                     }
@@ -257,7 +257,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                         service.store().auditForPlayer(rt.uuid(), 20).whenComplete((playerRows, pErr) -> service.runMain(() -> {
                             if (pErr != null) { messages.send(sender, "operation-failed"); return; }
                             if (playerRows.isEmpty()) {
-                                sender.sendMessage(RpgMessages.message("Pets", "No audit records found for " + query + "."));
+                                sender.sendMessage(RpgMessages.brandedMessage("DavPets", "No audit records found for " + query + "."));
                                 return;
                             }
                             sendAuditRows(sender, playerRows);
@@ -341,7 +341,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void sendAuditRows(CommandSender sender, List<Ledger.AuditRow> rows) {
         for (Ledger.AuditRow r : rows) {
-            sender.sendMessage(RpgMessages.message("Pets",
+            sender.sendMessage(RpgMessages.brandedMessage("DavPets",
                     "#" + r.id() + " " + Instant.ofEpochMilli(r.ts()) + " " + r.event()
                             + " serial=" + r.serial()
                             + " " + Objects.toString(r.fromState(), "-") + "->" + Objects.toString(r.toState(), "-")

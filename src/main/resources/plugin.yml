@@ -1,20 +1,21 @@
 name: AbyssalDominionPets
+prefix: DavPets
 version: ${project.version}
 main: com.abyssaldominion.pets.AbyssalPetsPlugin
 api-version: '26.1'
 softdepend: [PlaceholderAPI, WorldEdit, WorldGuard, Oraxen]
-description: Config-driven Tier progression, physical pet eggs, and multiple active pets for Paper 26.1+.
+description: DavPets provides config-driven Tier progression, physical pet eggs, and multiple active pets for Paper 26.1+.
 authors: [simp0ol]
 commands:
-  pets:
-    description: Open the Pets menu, convert owned pets to eggs, or claim pending eggs.
-    usage: /pets [player|claim|eggs|tiering|help]
-    aliases: [petmenu]
+  davpets:
+    description: Open the DavPets menu, convert owned pets to eggs, or claim pending eggs.
+    usage: /davpets [player|claim|eggs|tiering|help|version]
+    aliases: [pets, petmenu]
 
-  abyssalpets:
-    description: AbyssalDominionPets administration command.
-    usage: /abyssalpets <reload|give|take|xp|egg|grantegg|activate|deactivate|list|slots|validate|tiering|version>
-    aliases: [apets, adpets, abyssaldominionpets]
+  davpetsadmin:
+    description: DavPets administration command.
+    usage: /davpetsadmin <reload|give|take|xp|egg|grantegg|activate|deactivate|list|slots|validate|tiering|version>
+    aliases: [abyssalpets, apets, adpets, abyssaldominionpets]
 permissions:
   abyssalpets.tiering.earn:
     description: Allows automatic pet XP and Tier advancement when all other gates permit.
@@ -110,7 +111,7 @@ permissions:
     description: Validates pet definitions and configuration.
     default: op
   abyssalpets.viewothers:
-    description: Allows opening another player's pet menu with /pets <player>.
+    description: Allows opening another player's pet menu with /davpets <player>.
     default: op
   abyssalpets.craft:
     description: Allows seeing pet egg crafting recipes when recipes are enabled.

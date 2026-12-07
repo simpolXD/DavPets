@@ -91,6 +91,10 @@ public final class SkillManager implements org.bukkit.event.Listener {
     public FlightController flight() { return flight; }
     public SummonController summons() { return summons; }
 
+    public boolean ownsResurrectionReservation(org.bukkit.event.entity.EntityResurrectEvent event) {
+        return resurrection.ownsReservation(event);
+    }
+
     private String key(Player p, Pet pet, PetSkill s) {
         return p.getUniqueId() + "/" + pet.id() + "/" + s.id();
     }
@@ -113,6 +117,14 @@ public final class SkillManager implements org.bukkit.event.Listener {
         return resolved != null && ThreadLocalRandom.current().nextDouble(100) < resolved.chance();
     }
 
+    private static boolean isHitThunder(PetSkill skill) {
+        return skill.action() == SkillAction.THUNDER && skill.target() == SkillTarget.ENEMY
+                && switch (skill.trigger()) {
+                    case "ATTACK_HIT", "MELEE_ATTACK", "ARROW_ATTACK" -> true;
+                    default -> false;
+                };
+    }
+
     /** HIGH: bonus participates in the original armored, cancellable and invulnerability-aware hit. */
     public void prepareHit(EntityDamageByEntityEvent event, Player owner, LivingEntity target, Trigger trigger) {
         if (DamageContext.active() || event.getFinalDamage() <= 0
@@ -127,7 +139,12 @@ public final class SkillManager implements org.bukkit.event.Listener {
         double siphonAllocated = 0;
         for (Pet pet : service.activePets(owner)) {
             for (PetSkill s : pet.skills()) {
-                if ((s.action() == SkillAction.SIPHON || s.action() == SkillAction.DAMAGE || s.action() == SkillAction.LIGHTNING)
+                boolean hitThunder = isHitThunder(s);
+                if (hitThunder && (summons.tagged(target)
+                        || settings.ignoreSpawnerMobs() && target.getScoreboardTags().contains("abyssalpets_spawner"))) {
+                    continue;
+                }
+                if ((hitThunder || s.action() == SkillAction.SIPHON || s.action() == SkillAction.DAMAGE || s.action() == SkillAction.LIGHTNING)
                         && (Objects.equals(s.trigger(), trigger.name()) || s.trigger().equals("ATTACK_HIT"))
                         && available(owner, pet, s)) {
                     PetSkill.Resolved resolved = resolve(owner, pet, s);
@@ -175,8 +192,19 @@ public final class SkillManager implements org.bukkit.event.Listener {
                     ? Math.min(event.getFinalDamage(), hit.marginalHealthLoss())
                             * (proc.allocatedBonus() / hit.siphonAllocated())
                     : 0;
+            // Capture the approved hit location before a lethal hit removes the entity.
+            var thunderAt = isHitThunder(proc.skill()) ? hit.victim().getLocation() : null;
             plugin.getServer().getScheduler().runTask(plugin, () -> {
-                if (!service.eligible(hit.owner(), proc.pet())) return;
+                if (event.isCancelled() || !service.eligible(hit.owner(), proc.pet())) return;
+                if (thunderAt != null) {
+                    if (!hit.owner().getWorld().equals(thunderAt.getWorld())
+                            || !thunderAt.getWorld().isChunkLoaded(thunderAt.getBlockX() >> 4, thunderAt.getBlockZ() >> 4)
+                            || (!hit.victim().isDead()
+                                && !protection.allows(hit.owner(), hit.victim(), PetActionEvent.Action.DAMAGE))) {
+                        return;
+                    }
+                    thunderAt.getWorld().strikeLightningEffect(thunderAt);
+                }
                 if (proc.skill().action() == SkillAction.SIPHON) {
                     heal(hit.owner(), transferred);
                 }
@@ -201,6 +229,7 @@ public final class SkillManager implements org.bukkit.event.Listener {
                         || s.action() == SkillAction.SIPHON
                         || s.action() == SkillAction.DAMAGE
                         || s.action() == SkillAction.LIGHTNING
+                        || isHitThunder(s)
                         || !available(owner, pet, s)) {
                     continue;
                 }

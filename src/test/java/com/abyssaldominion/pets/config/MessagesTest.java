@@ -28,7 +28,7 @@ class MessagesTest {
         return new Messages(plugin);
     }
     @ParameterizedTest @ValueSource(strings={"send","raw","lines","rawLines"})
-    void everyChatRouteUsesSuitePrefixPlainAsciiAndLiteralPlayerInput(String route) throws Exception {
+    void everyChatRouteKeepsCustomizedPrefixAndLiteralPlayerInput(String route) throws Exception {
         Messages messages=messages(); CommandSender sender=mock(CommandSender.class);
         Map<String,String> values=Map.of("player","<red>Guest</red>");
         switch(route) {
@@ -40,16 +40,16 @@ class MessagesTest {
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);
         verify(sender).sendMessage(output.capture());
         Component value=output.getValue();
-        assertEquals("[Abyssal Dominion · Pets] Your tome awaits <red>Guest</red> /pets",
+        assertEquals("Old Prefix Your tome awaits <red>Guest</red> /pets",
                 PlainTextComponentSerializer.plainText().serialize(value));
         assertEquals(Key.key("minecraft:default"),value.font());
         assertEquals(TextDecoration.State.FALSE,value.decoration(TextDecoration.ITALIC));
     }
-    @Test void missingMessageErrorsAlsoUseSuitePrefix() throws Exception {
+    @Test void missingMessageErrorsUseConfiguredPrefix() throws Exception {
         Messages messages=messages(); CommandSender sender=mock(CommandSender.class);
         messages.send(sender,"missing-key");
         ArgumentCaptor<Component> output=ArgumentCaptor.forClass(Component.class);verify(sender).sendMessage(output.capture());
-        assertEquals("[Abyssal Dominion · Pets] Missing message key: missing-key",
+        assertEquals("Old Prefix Missing message key: missing-key",
                 PlainTextComponentSerializer.plainText().serialize(output.getValue()));
     }
     @Test void shippedDefaultsExposeLocalizedLoreAndGuiKeys() throws Exception {
@@ -57,7 +57,10 @@ class MessagesTest {
         AbyssalPetsPlugin plugin = mock(AbyssalPetsPlugin.class);
         when(plugin.getDataFolder()).thenReturn(dir.toFile());
         when(plugin.getResource("messages.yml")).thenAnswer(inv -> getClass().getResourceAsStream("/messages.yml"));
+        when(plugin.getResource("legacy-brand-defaults.yml")).thenAnswer(inv -> getClass().getResourceAsStream("/legacy-brand-defaults.yml"));
         Messages m = new Messages(plugin);
+        assertEquals("[DavPets] ", com.abyssaldominion.pets.text.Text.strip(m.prefix()));
+        assertEquals("DavPets · Pet Eggs", m.getString("gui.convert-title", ""));
         assertEquals("How to level up:", m.getString("lore.how-to-level-header", ""));
         assertEquals("Convert Pet to Egg", m.getString("gui.eggs-menu", ""));
         assertEquals("Ready", m.getString("gui.cooldown-ready", ""));

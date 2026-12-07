@@ -13,7 +13,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 /**
- * Single authoritative lore formatter shared by /pets GUI, /pets <player> preview,
+ * Single authoritative lore formatter shared by /davpets GUI, /davpets <player> preview,
  * Tier Progression GUI, and physical Pet Eggs. Driven exclusively by PetTierStats and runtime XP triggers.
  */
 public final class PetLoreFormatter {
@@ -57,7 +57,7 @@ public final class PetLoreFormatter {
                 ? msg(messages, "lore.how-to-level-spawner-note", ", non-spawner mobs", Map.of())
                 : "";
         lines.add(msg(messages, "lore.how-to-level-active",
-                "• Keep active in /pets (Survival/Adventure, enabled worlds%spawner%)",
+                "• Keep active in /davpets (Survival/Adventure, enabled worlds%spawner%)",
                 Map.of("spawner", spawnerNote)));
         for (XpMethod method : pet.xpMethods()) {
             lines.add(msg(messages, "lore.how-to-level-method", "• +%xp% XP per %unit%",

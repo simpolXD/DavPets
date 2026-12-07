@@ -34,6 +34,7 @@ public final class Settings {
                 if (stream != null) {
                     var defaults = new YamlConfiguration();
                     defaults.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+                    LegacyBrandDefaults.refresh(plugin, "settings", y, defaults);
                     y.setDefaults(defaults);
                 }
             }

@@ -12,8 +12,13 @@ class DescriptorTest {
     @Test void descriptorExposesVersionWithoutRootAdminGateAndDeclaresGranularChildren() throws Exception {
         var yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(
                 getClass().getResourceAsStream("/plugin.yml"), StandardCharsets.UTF_8));
-        assertNull(yaml.get("commands.abyssalpets.permission"));
-        assertTrue(yaml.getStringList("commands.abyssalpets.aliases").contains("abyssaldominionpets"));
+        assertNull(yaml.get("commands.davpetsadmin.permission"));
+        assertEquals("AbyssalDominionPets", yaml.getString("name"), "Preserve persisted Bukkit identities");
+        assertEquals("DavPets", yaml.getString("prefix"), "Brand console logging without renaming the data folder");
+        assertEquals(List.of("pets", "petmenu"), yaml.getStringList("commands.davpets.aliases"));
+        assertEquals(List.of("abyssalpets", "apets", "adpets", "abyssaldominionpets"),
+                yaml.getStringList("commands.davpetsadmin.aliases"));
+        assertTrue(yaml.getStringList("commands.davpetsadmin.aliases").contains("abyssaldominionpets"));
         assertTrue(yaml.getBoolean("permissions.abyssalpets.version.default"));
         assertEquals(List.of("simp0ol"), yaml.getStringList("authors"));
         assertFalse(yaml.contains("website"), "Do not ship the legacy placeholder website");
@@ -28,7 +33,7 @@ class DescriptorTest {
             assertEquals("op", yaml.getString("permissions.abyssalpets.admin."+sub+".default"));
             assertTrue(yaml.getBoolean("permissions.abyssalpets.admin.children.abyssalpets.admin."+sub));
         }
-        assertEquals("2.2.1",yaml.getString("version"));
+        assertEquals("2.2.3",yaml.getString("version"));
         assertEquals("26.1",yaml.getString("api-version"));
         assertTrue(yaml.getStringList("softdepend").contains("PlaceholderAPI"));
         assertTrue(yaml.getStringList("softdepend").contains("WorldGuard"));
@@ -41,6 +46,6 @@ class DescriptorTest {
         assertEquals("op", yaml.getString("permissions.abyssalpets.admin.egg.audit.default"));
         Properties info=new Properties(); info.load(getClass().getResourceAsStream("/suite-info.properties"));
         assertEquals("Unknown (not recorded)",info.getProperty("created"));
-        assertEquals("2026-11-06",info.getProperty("updated"));
+        assertEquals("2026-12-07",info.getProperty("updated"));
     }
 }

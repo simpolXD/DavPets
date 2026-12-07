@@ -94,6 +94,10 @@ public final class ResurrectionController implements Listener {
         }
     }
 
+    boolean ownsReservation(EntityResurrectEvent event) {
+        return event.getHand() == null && reservations.containsKey(event);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void outcome(EntityResurrectEvent event) {
         var r = reservations.remove(event);

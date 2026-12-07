@@ -109,7 +109,9 @@ public final class EggListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void resurrect(EntityResurrectEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        if (service.eggs().isBusy(player)) {
+        // Azrath's own handless reservation holds this same transaction lock.
+        // Never clear a cancellation, or exempt some other busy player operation.
+        if (service.eggs().isBusy(player) && !service.skills().ownsResurrectionReservation(event)) {
             event.setCancelled(true);
             return;
         }

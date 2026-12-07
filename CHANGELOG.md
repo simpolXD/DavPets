@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.3
+
+### Fixed
+- **Ragnarok — Thunder:** A successful Thunder trigger now shows lightning even if the triggering hit kills the target. The bolt is visual only; the damage bonus stays in the triggering hit, with armor and protection rules intact. Chance and cooldown are unchanged.
+- **Azrath — Last Covenant:** Fixed the physical-egg guard blocking Azrath's own resurrection. Signed pet eggs still cannot act as totems.
+
+### Upgrade
+- `/davpets` and `/davpetsadmin` are the primary commands. Existing aliases, permissions, data folder, and egg identities still work.
+- Targets Paper 26.1.2; this release was runtime-tested on **Paper 26.2 build 134 / Java 25**.
+- No database schema change. Stop the server, back up the existing JAR and `plugins/AbyssalDominionPets/`, replace the old JAR, then start and run `/davpetsadmin validate`.
+
+## 2.2.2
+
+- Added /davpets and /davpetsadmin as the primary commands. Old aliases, permissions, PlaceholderAPI identifiers, and saved pet and egg identities still work.
+- Updated the public version output, menu titles, command help and chat prefix. Exact old stock YAML settings refresh during loading; customized values and files are preserved.
+
 ## 2.2.1
 
 - Added YAML selection for Nocturn's Cripple debuffs and kept the skill lore in sync with the configured set. The default remains all three debuffs.

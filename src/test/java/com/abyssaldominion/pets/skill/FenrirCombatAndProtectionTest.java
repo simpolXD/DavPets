@@ -277,4 +277,122 @@ class FenrirCombatAndProtectionTest {
         assertEquals(400, ResurrectionController.clampDurationTicks(400));
         assertEquals(1200, ResurrectionController.clampDurationTicks(3000));
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "lethal,true,true", "nonlethal,true,true", "arrow,true,true", "cancelled,true,false",
+        "spawner,false,false", "protected,false,false", "cooldown,false,false",
+        "unloaded,true,false", "disabled,false,false", "zero-outcome,true,false"
+    })
+    void ragnarokThunderOnAcceptedHit(String scenario, boolean bonus, boolean visual) {
+        var server = mock(Server.class);
+        var services = mock(ServicesManager.class);
+        var pm = mock(PluginManager.class);
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        var queued = new ArrayList<Runnable>();
+        when(server.getServicesManager()).thenReturn(services);
+        when(server.getPluginManager()).thenReturn(pm);
+        when(server.getScheduler()).thenReturn(scheduler);
+        when(services.getRegistrations(any(Class.class))).thenReturn(List.of());
+        doAnswer(inv -> { queued.add(inv.getArgument(1)); return null; })
+                .when(scheduler).runTask(any(org.bukkit.plugin.Plugin.class), any(Runnable.class));
+
+        var plugin = mockPlugin(server);
+        var settings = mockSettings();
+        when(settings.skillsEnabled()).thenReturn(!scenario.equals("disabled"));
+        when(settings.ignoreSpawnerMobs()).thenReturn(true);
+        var service = mock(PetService.class);
+        when(service.plugin()).thenReturn(plugin);
+        when(service.settings()).thenReturn(settings);
+        when(service.baseEligible(any())).thenReturn(true);
+        when(service.effects()).thenReturn(mock(com.abyssaldominion.pets.effect.EffectEngine.class));
+        var world = mockWorld();
+        var owner = mockPlayer(UUID.randomUUID(), "Owner", world, 0, 0);
+        var target = mock(Zombie.class);
+        var impact = new Location(world, 2, 64, 0);
+        when(target.getWorld()).thenReturn(world);
+        when(target.getLocation()).thenReturn(impact);
+        when(target.getUniqueId()).thenReturn(UUID.randomUUID());
+        when(target.isValid()).thenReturn(true);
+        when(target.getHealth()).thenReturn(5.0);
+        when(target.getName()).thenReturn("Zombie");
+        var targetPdc = mockPdc();
+        when(target.getPersistentDataContainer()).thenReturn(targetPdc);
+        when(target.getScoreboardTags()).thenReturn(switch(scenario) {
+            case "spawner" -> Set.of("abyssalpets_spawner");
+            case "protected" -> Set.of("abyssalpets_protected");
+            default -> Set.of();
+        });
+        var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        try (var input = getClass().getResourceAsStream("/pets/ragnarok.yml")) {
+            yaml.load(new java.io.InputStreamReader(Objects.requireNonNull(input), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Exception ex) { throw new AssertionError(ex); }
+        var cfg = yaml.getConfigurationSection("skills.thunder");
+        var live = PetSkill.load(cfg, "thunder", 5, 15, 25, 60, null, "ragnarok");
+        assertEquals(20.40677966, live.chanceAt(32, 60), 0.00001);
+        assertEquals(6, live.cooldownSecondsAt(32, 60));
+        cfg.set("chance.min", 100);
+        cfg.set("chance.max", 100);
+        var skill = PetSkill.load(cfg, "thunder", 5, 15, 25, 60, null, "ragnarok");
+        var pet = mock(Pet.class);
+        when(pet.id()).thenReturn("ragnarok");
+        when(pet.maxTier()).thenReturn(60);
+        when(pet.skills()).thenReturn(List.of(skill));
+        when(service.activePets(owner)).thenReturn(List.of(pet));
+        when(service.eligible(owner, pet)).thenReturn(true);
+        when(service.petData(owner, pet)).thenReturn(new com.abyssaldominion.pets.pet.PetData(32, 0));
+        if (scenario.equals("cooldown")) when(service.remainingCooldown(owner, pet, skill)).thenReturn(5L);
+        when(service.startCooldown(owner, pet, skill, 6)).thenReturn(true);
+        var manager = new SkillManager(plugin, service, settings);
+        var event = mock(EntityDamageByEntityEvent.class);
+        when(event.getDamage()).thenReturn(2.0);
+        when(event.getFinalDamage()).thenReturn(2.0);
+        var trigger = scenario.equals("arrow") ? com.abyssaldominion.pets.pet.Trigger.ARROW_ATTACK
+                : com.abyssaldominion.pets.pet.Trigger.MELEE_ATTACK;
+        manager.prepareHit(event, owner, target, trigger);
+        verify(event, times(bonus ? 1 : 0)).setDamage(doubleThat(x -> x > 5 && x < 5.1));
+        if (scenario.equals("cancelled")) when(event.isCancelled()).thenReturn(true);
+        if (scenario.equals("zero-outcome")) when(event.getFinalDamage()).thenReturn(0.0);
+        manager.finishHit(event);
+        if (scenario.equals("lethal")) when(target.isDead()).thenReturn(true);
+        if (scenario.equals("unloaded")) when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(false);
+        queued.forEach(Runnable::run);
+        verify(world, times(visual ? 1 : 0)).strikeLightningEffect(impact);
+        verify(world, never()).strikeLightning(any());
+        verify(target, never()).damage(anyDouble(), any(Entity.class));
+    }
+
+    @Test
+    void eggGuardAllowsOnlyAzrathsOwnBusyResurrectionEvent() {
+        var service = mock(PetService.class);
+        var eggs = mock(com.abyssaldominion.pets.pet.PetEggService.class);
+        var skills = mock(SkillManager.class);
+        var owner = mock(Player.class);
+        when(service.eggs()).thenReturn(eggs);
+        when(service.skills()).thenReturn(skills);
+        when(eggs.isBusy(owner)).thenReturn(true);
+
+        var listener = new com.abyssaldominion.pets.listener.EggListener(service);
+        var authorized = new org.bukkit.event.entity.EntityResurrectEvent(owner, null);
+        when(skills.ownsResurrectionReservation(authorized)).thenReturn(true);
+        listener.resurrect(authorized);
+        assertFalse(authorized.isCancelled());
+        authorized.setCancelled(true);
+        listener.resurrect(authorized);
+        assertTrue(authorized.isCancelled(), "Must never override a separate protection veto");
+
+        var unrelated = new org.bukkit.event.entity.EntityResurrectEvent(owner, null);
+        listener.resurrect(unrelated);
+        assertTrue(unrelated.isCancelled(), "Busy with an egg transaction is not an Azrath reservation");
+
+        when(eggs.isBusy(owner)).thenReturn(false);
+        var inventory = mock(org.bukkit.inventory.PlayerInventory.class);
+        var physicalEgg = mock(org.bukkit.inventory.ItemStack.class);
+        when(owner.getInventory()).thenReturn(inventory);
+        when(inventory.getItem(org.bukkit.inventory.EquipmentSlot.HAND)).thenReturn(physicalEgg);
+        when(eggs.isCandidateEgg(physicalEgg)).thenReturn(true);
+        var itemEvent = new org.bukkit.event.entity.EntityResurrectEvent(owner, org.bukkit.inventory.EquipmentSlot.HAND);
+        listener.resurrect(itemEvent);
+        assertTrue(itemEvent.isCancelled(), "Signed pet eggs cannot work as physical totems");
+    }
 }

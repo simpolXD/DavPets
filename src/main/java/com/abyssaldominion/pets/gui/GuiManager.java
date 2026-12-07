@@ -103,7 +103,7 @@ public final class GuiManager implements Listener {
         int pages = Math.max(1, (list.size() + capacity - 1) / capacity);
         int current = Math.clamp(page, 1, pages);
         var holder = new MenuHolder(MenuHolder.Type.PETS, viewer.getUniqueId(), owner.getUniqueId(), current, null);
-        var inventory = create(holder, rows, settings.string("gui.title", "Pets") + " (%page%/%max_page%)",
+        var inventory = create(holder, rows, settings.string("gui.title", "DavPets") + " (%page%/%max_page%)",
                 Map.of("page", Integer.toString(current), "max_page", Integer.toString(pages), "player", owner.getName()));
 
         for (int i = 0; i < capacity && (current - 1) * capacity + i < list.size(); i++) {
@@ -159,7 +159,7 @@ public final class GuiManager implements Listener {
         int pages = Math.max(1, (owned.size() + capacity - 1) / capacity);
         int current = Math.clamp(page, 1, pages);
         var holder = new MenuHolder(MenuHolder.Type.CONVERT_LIST, player.getUniqueId(), player.getUniqueId(), current, null);
-        var inventory = create(holder, rows, label("gui.convert-title", "Convert Pet to Egg") + " (%page%/%max_page%)",
+        var inventory = create(holder, rows, label("gui.convert-title", "DavPets · Pet Eggs") + " (%page%/%max_page%)",
                 Map.of("page", Integer.toString(current), "max_page", Integer.toString(pages)));
 
         for (int i = 0; i < capacity && (current - 1) * capacity + i < owned.size(); i++) {
@@ -200,7 +200,7 @@ public final class GuiManager implements Listener {
 
         button(holder, capacity, Material.ARROW, label("gui.previous", "Previous"), MenuHolder.Action.PREVIOUS, null);
         button(holder, capacity + 1, Material.ARROW, label("gui.next", "Next"), MenuHolder.Action.NEXT, null);
-        button(holder, capacity + 2, Material.OAK_DOOR, label("gui.back-to-pets", "Back to Pets"), MenuHolder.Action.BACK, null);
+        button(holder, capacity + 2, Material.OAK_DOOR, label("gui.back-to-pets", "Back to DavPets"), MenuHolder.Action.BACK, null);
         button(holder, capacity + 6, Material.CHEST, label("gui.claim-eggs", "Claim Pending Eggs"), MenuHolder.Action.CLAIM_EGGS, null);
         button(holder, capacity + 8, Material.BARRIER, label("gui.close", "Close"), MenuHolder.Action.CLOSE, null);
         show(player, holder);
@@ -226,7 +226,7 @@ public final class GuiManager implements Listener {
         int current = Math.clamp(page, 1, pages);
         boolean tierAsAmount = settings.bool("tier-gui.tier-as-amount", false);
         var h = new MenuHolder(MenuHolder.Type.TIERS, viewer.getUniqueId(), owner.getUniqueId(), current, pet.id());
-        create(h, rows, settings.string("tier-gui.title", "Tier Progression") + " (%page%/%max_page%)",
+        create(h, rows, settings.string("tier-gui.title", "DavPets · Tier Progression") + " (%page%/%max_page%)",
                 Map.of("page", Integer.toString(current), "max_page", Integer.toString(pages)));
 
         for (int i = 0; i < capacity; i++) {
@@ -243,7 +243,7 @@ public final class GuiManager implements Listener {
 
         button(h, capacity, Material.ARROW, label("gui.previous", "Previous"), MenuHolder.Action.PREVIOUS, null);
         button(h, capacity + 1, Material.ARROW, label("gui.next", "Next"), MenuHolder.Action.NEXT, null);
-        button(h, capacity + 2, Material.OAK_DOOR, label("gui.back-to-pets", "Back to Pets"), MenuHolder.Action.BACK, null);
+        button(h, capacity + 2, Material.OAK_DOOR, label("gui.back-to-pets", "Back to DavPets"), MenuHolder.Action.BACK, null);
 
         // Hide manual-skill button unless this pet actually defines a manual skill.
         boolean hasManual = pet.skills().stream().anyMatch(PetSkill::manual);
@@ -308,7 +308,7 @@ public final class GuiManager implements Listener {
 
         var h = new MenuHolder(MenuHolder.Type.CONFIRM, viewer.getUniqueId(), owner.getUniqueId(), 1, pet.id(),
                 profile.revision(), data.instanceId(), data.tier(), data.xp());
-        create(h, 3, label("gui.confirm-title", "Confirm Pet Egg Conversion"), Map.of());
+        create(h, 3, label("gui.confirm-title", "DavPets · Confirm Egg"), Map.of());
 
         var preview = Items.parse(pet.spawnEgg().itemSpec(), Material.TURTLE_EGG, plugin.getLogger());
         var meta = preview.getItemMeta();

@@ -47,10 +47,10 @@ public final class AbyssalPetsPlugin extends JavaPlugin {
             service.setDisplays(displays);
             displays.start();
             gui = new GuiManager(this, service, petManager, settings, messages);
-            var pets = new PetsCommand(gui, messages);
-            register("pets", pets, pets);
+            var pets = new PetsCommand(this, gui, messages);
+            register("davpets", pets, pets);
             var admin = new AdminCommand(this, service);
-            register("abyssalpets", admin, admin);
+            register("davpetsadmin", admin, admin);
             var events = getServer().getPluginManager();
             events.registerEvents(new GameplayListener(service), this);
             events.registerEvents(new CombatListener(service), this);
@@ -76,7 +76,7 @@ public final class AbyssalPetsPlugin extends JavaPlugin {
             }
             startTasks();
             for (Player p : getServer().getOnlinePlayers()) service.handleJoin(p);
-            getLogger().info("AbyssalDominionPets " + getPluginMeta().getVersion()
+            getLogger().info("DavPets " + getPluginMeta().getVersion()
                     + " enabled with " + petManager.all().size()
                     + " pets; transactional SQLite schema " + Ledger.SCHEMA_VERSION + ".");
         } catch (Exception e) {
@@ -140,7 +140,7 @@ public final class AbyssalPetsPlugin extends JavaPlugin {
         if (service != null) service.shutdown();
         if (displays != null) displays.stop();
         if (store != null) store.shutdown();
-        getLogger().info("AbyssalDominionPets disabled; persistent cooldowns and SQLite ledger cleanly flushed.");
+        getLogger().info("DavPets disabled; persistent cooldowns and SQLite ledger cleanly flushed.");
     }
 
     public Settings settings() { return settings; }

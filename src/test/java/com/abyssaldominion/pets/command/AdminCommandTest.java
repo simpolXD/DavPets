@@ -52,7 +52,7 @@ class AdminCommandTest {
         verify(sender, times(4)).sendMessage(output.capture());
         String text = output.getAllValues().stream().map(PlainTextComponentSerializer.plainText()::serialize)
                 .reduce("", (a, b) -> a + "\n" + b);
-        assertTrue(text.contains("AbyssalDominionPets v9.8.7-test"));
+        assertTrue(text.contains("[DavPets] DavPets v9.8.7-test"));
         assertTrue(text.contains("Author: simp0ol"));
         assertTrue(text.contains("Created: Unknown (not recorded)"));
         assertTrue(text.contains("Updated: 2026-11-06"));
@@ -101,7 +101,7 @@ class AdminCommandTest {
         var output = ArgumentCaptor.forClass(Component.class);
         verify(sender).sendMessage(output.capture());
         assertEquals(com.abyssaldominion.suite.RpgMessages.FONT, output.getValue().font());
-        assertTrue(PlainTextComponentSerializer.plainText().serialize(output.getValue()).startsWith("[Abyssal Dominion · Pets] "));
+        assertTrue(PlainTextComponentSerializer.plainText().serialize(output.getValue()).startsWith("[DavPets] "));
     }
 
     @Test

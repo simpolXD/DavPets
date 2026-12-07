@@ -51,6 +51,25 @@ public final class RpgMessages {
                 .append(Component.text(clean(text), color));
     }
 
+    /** Public display identity; independent from the persistent Bukkit plugin name. */
+    public static Component brandedMessage(String displayName, String text) {
+        return Component.empty().font(FONT)
+                .decoration(TextDecoration.ITALIC, false)
+                .decoration(TextDecoration.OBFUSCATED, false)
+                .decoration(TextDecoration.BOLD, false)
+                .append(Component.text("[", MUTED))
+                .append(Component.text(clean(displayName), ACCENT))
+                .append(Component.text("] ", MUTED))
+                .append(Component.text(clean(text), TEXT));
+    }
+
+    public static void brandedVersion(CommandSender sender, JavaPlugin plugin, String displayName) {
+        sender.sendMessage(brandedMessage(displayName, displayName + " v" + plugin.getPluginMeta().getVersion()));
+        sender.sendMessage(brandedMessage(displayName, "Author: " + AUTHOR));
+        sender.sendMessage(brandedMessage(displayName, "Created: " + created(plugin)));
+        sender.sendMessage(brandedMessage(displayName, "Updated: " + updated(plugin)));
+    }
+
     public static void send(CommandSender sender, String module, String text) {
         sender.sendMessage(message(module, text));
     }

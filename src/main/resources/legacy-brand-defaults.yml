@@ -1,0 +1,57 @@
+# Exact 2.2.1 values eligible for in-memory branding refresh.
+messages:
+  prefix: '&bPets &8» &r'
+  invalid-command: '&cUnknown subcommand. Use /abyssalpets help.'
+  version: '&fAbyssalDominionPets %version% by %author%'
+  pet-spawned: '&fUnlocked %pet% at Tier %tier%. Use /pets to manage it.'
+  withdraw-select-pet: '&7Choose an eligible owned pet in /pets eggs to convert into
+    a pet egg.'
+  usage-tiering: '&7/pets tiering <on|off|status>'
+  usage-admin-tiering: '&7/abyssalpets tiering <player> <on|off|reset|status>'
+  usage-skill: '&7/pets skill <pet-id>'
+  usage-convertegg: '&7/abyssalpets convertegg <player> — audit one held unsigned
+    legacy egg first.'
+  usage-give: '&7/abyssalpets give <player> <pet> [tier]'
+  usage-take: '&7/abyssalpets take <player> <pet>'
+  usage-xp: '&7/abyssalpets xp <player> <pet|current> <amount>'
+  usage-egg: '&7/abyssalpets egg <give|inspect|list|deliver|recover|revoke|audit>
+    ...'
+  usage-grantegg: '&7/abyssalpets grantegg <player> <pet> [tier] [source] [grant-id]'
+  usage-activate: '&7/abyssalpets activate <player> <pet>'
+  usage-deactivate: '&7/abyssalpets deactivate <player> <pet|all>'
+  egg-redeemed-inactive: '&fUnlocked %pet% at Tier %tier%. Use /pets to activate it.'
+  egg-claim-inventory-full: '&cInventory full: free a slot and run /pets claim to
+    receive your pending pet egg(s).'
+  egg-claim-busy: '&7A pet transaction is currently in progress. Run /pets claim again
+    shortly.'
+  lore:
+    how-to-level-active: • Keep active in /pets (Survival/Adventure, enabled worlds%spawner%)
+  gui:
+    back-to-pets: Back to Pets
+    convert-title: Convert Pet to Egg
+    confirm-title: Confirm Pet Egg Conversion
+  player-help:
+  - '&b/pets [player] &7— open Pets menu (other players are read-only).'
+  - '&b/pets eggs &7— convert an owned pet into a physical pet egg.'
+  - '&b/pets claim &7— claim pending pet eggs from your inbox.'
+  - '&b/pets tiering <on|off|status> &7— Tier progression preference and status.'
+  - '&b/pets hide|show &7— toggle cosmetic pet displays (does not pause XP).'
+  - '&b/pets skill <pet-id> &7— cast an eligible manual pet skill, if configured.'
+  admin-help:
+  - '&b/abyssalpets version|help|validate|list'
+  - '&b/abyssalpets reload &7— transactional reload; cooldowns retained.'
+  - '&b/abyssalpets give <player> <pet> [tier]'
+  - '&b/abyssalpets take <player> <pet>'
+  - '&b/abyssalpets xp <player> <pet|current> <amount> &7— progression gate applies.'
+  - '&b/abyssalpets egg <give|inspect|list|deliver|recover|revoke|audit> ...'
+  - '&b/abyssalpets grantegg <player> <pet> [tier] [source] [grant-id] &7— console-only.'
+  - '&b/abyssalpets activate|deactivate <player> <pet|all>'
+  - '&b/abyssalpets slots [player]'
+  - '&b/abyssalpets tiering <player> <on|off|reset|status>'
+  - '&b/abyssalpets convertegg <player> &7— separately authorized and audited.'
+  - '&b/pets [player]'
+settings:
+  gui:
+    title: Pets
+  tier-gui:
+    title: Tier Progression
